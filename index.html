@@ -36,49 +36,49 @@
     /* 펄스 애니메이션 */
     @keyframes subtlePulse {
       0%, 100% { transform: scale(1); opacity: 1; }
-      <!-- 타이머 기본 설정 그리드 (4개 메뉴 한 줄 배치) -->
-      <div class="grid grid-cols-4 gap-1.5">
-        <div class="bg-rose-50/60 p-1.5 sm:p-2 rounded-2xl border border-rose-100 flex flex-col justify-between items-center text-center">
-          <div class="flex items-center justify-center gap-0.5 text-[10px] font-bold text-rose-600 mb-1 tracking-tighter">
-            <i data-lucide="flame" class="w-3 h-3 shrink-0 hidden sm:inline"></i> 운동시간
-          </div>
-          <div class="flex items-center justify-between w-full">
-            <button type="button" onclick="adjustVal('workTime', -5, 5); applyWorkTimeToAll();" class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white border border-rose-200 text-rose-600 flex items-center justify-center font-bold text-xs active:scale-90 shadow-2xs shrink-0">−</button>
-            <input type="number" id="workTime" value="30" min="5" max="600" onchange="applyWorkTimeToAll(); saveSettings();" class="w-full min-w-0 bg-transparent text-center font-black text-rose-600 text-xs sm:text-sm focus:outline-none">
-            <button type="button" onclick="adjustVal('workTime', 5, 600); applyWorkTimeToAll();" class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white border border-rose-200 text-rose-600 flex items-center justify-center font-bold text-xs active:scale-90 shadow-2xs shrink-0">+</button>
-          </div>
-        </div>
+      50% { transform: scale(1.02); opacity: 0.92; }
+    }
+    @keyframes urgentPulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 16px rgba(239, 68, 68, 0.6)); }
+      50% { transform: scale(1.05); filter: drop-shadow(0 0 28px rgba(239, 68, 68, 0.9)); }
+    }
 
-        <div class="bg-blue-50/60 p-1.5 sm:p-2 rounded-2xl border border-blue-100 flex flex-col justify-between items-center text-center">
-          <div class="flex items-center justify-center gap-0.5 text-[10px] font-bold text-blue-600 mb-1 tracking-tighter">
-            <i data-lucide="coffee" class="w-3 h-3 shrink-0 hidden sm:inline"></i> 동작휴식
-          </div>
-          <div class="flex items-center justify-between w-full">
-            <button type="button" onclick="adjustVal('restTime', -5, 0)" class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white border border-blue-200 text-blue-600 flex items-center justify-center font-bold text-xs active:scale-90 shadow-2xs shrink-0">−</button>
-            <input type="number" id="restTime" value="0" min="0" max="180" onchange="saveSettings()" class="w-full min-w-0 bg-transparent text-center font-black text-blue-600 text-xs sm:text-sm focus:outline-none">
-            <button type="button" onclick="adjustVal('restTime', 5, 180)" class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white border border-blue-200 text-blue-600 flex items-center justify-center font-bold text-xs active:scale-90 shadow-2xs shrink-0">+</button>
-          </div>
-        </div>
+    .pulse-rhythm {
+      animation: subtlePulse 1s infinite ease-in-out;
+    }
+    .pulse-urgent {
+      animation: urgentPulse 0.25s infinite ease-in-out;
+    }
 
-        <div class="bg-amber-50/60 p-1.5 sm:p-2 rounded-2xl border border-amber-100 flex flex-col justify-between items-center text-center">
-          <div class="flex items-center justify-center gap-0.5 text-[10px] font-bold text-amber-700 mb-1 tracking-tighter">
-            <i data-lucide="repeat" class="w-3 h-3 shrink-0 hidden sm:inline"></i> 세트 수
-          </div>
-          <div class="flex items-center justify-between w-full">
-            <button type="button" onclick="adjustVal('sets', -1, 1)" class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white border border-amber-200 text-amber-700 flex items-center justify-center font-bold text-xs active:scale-90 shadow-2xs shrink-0">−</button>
-            <input type="number" id="sets" value="1" min="1" max="20" onchange="saveSettings()" class="w-full min-w-0 bg-transparent text-center font-black text-amber-700 text-xs sm:text-sm focus:outline-none">
-            <button type="button" onclick="adjustVal('sets', 1, 20)" class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white border border-amber-200 text-amber-700 flex items-center justify-center font-bold text-xs active:scale-90 shadow-2xs shrink-0">+</button>
-          </div>
-        </div>
+    /* 토스트 팝업 애니메이션 */
+    .toast-animate {
+      animation: fadeInOut 2.5s forwards cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeInOut {
+      0% { opacity: 0; transform: translate(-50%, 20px) scale(0.95); }
+      15% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      80% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -10px) scale(0.95); }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col items-center justify-center p-3 sm:p-5 selection:bg-emerald-500 selection:text-white">
 
-        <div class="bg-purple-50/60 p-1.5 sm:p-2 rounded-2xl border border-purple-100 flex flex-col justify-between items-center text-center">
-          <div class="flex items-center justify-center gap-0.5 text-[10px] font-bold text-purple-700 mb-1 tracking-tighter">
-            <i data-lucide="hourglass" class="w-3 h-3 shrink-0 hidden sm:inline"></i> 세트휴식
+  <!-- 메인 컨테이너 -->
+  <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl shadow-slate-300/70 border border-slate-200/80 overflow-hidden relative">
+
+    <!-- ==================== 1. 설정 화면 (SETUP VIEW) ==================== -->
+    <div id="setupView" class="p-4 sm:p-5 space-y-3">
+      
+      <!-- 헤더 -->
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-white shadow-md shadow-emerald-500/20">
+            <i data-lucide="timer" class="w-5 h-5"></i>
           </div>
-          <div class="flex items-center justify-between w-full">
-            <button type="button" onclick="adjustVal('setRestTime', -5, 0)" class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white border border-purple-200 text-purple-700 flex items-center justify-center font-bold text-xs active:scale-90 shadow-2xs shrink-0">−</button>
-            <input type="number" id="setRestTime" value="30" min="0" max="300" onchange="saveSettings()" class="w-full min-w-0 bg-transparent text-center font-black text-purple-700 text-xs sm:text-sm focus:outline-none">
-            <button type="button" onclick="adjustVal('setRestTime', 5, 300)" class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white border border-purple-200 text-purple-700 flex items-center justify-center font-bold text-xs active:scale-90 shadow-2xs shrink-0">+</button>
+          <div>
+            <h1 class="text-lg font-black text-slate-800 tracking-tight">맞춤 루틴 타이머</h1>
+            <p class="text-[11px] text-slate-400 font-medium">유산소 & 인터벌 트레이닝</p>
           </div>
         </div>
       </div>
@@ -124,49 +124,49 @@
         </div>
       </div>
 
-      <!-- 타이머 기본 설정 그리드 (루틴 관리 위로 이동) -->
-      <div class="grid grid-cols-2 gap-2">
-        <div class="bg-rose-50/60 p-2 rounded-2xl border border-rose-100 flex flex-col justify-between">
-          <div class="flex items-center gap-1 text-[11px] font-bold text-rose-600 mb-0.5">
-            <i data-lucide="flame" class="w-3 h-3"></i> 기본 운동시간(초)
+      <!-- 타이머 기본 설정 그리드 (4개 메뉴 한 줄 배치 & 루틴 관리 위 위치) -->
+      <div class="grid grid-cols-4 gap-1.5">
+        <div class="bg-rose-50/60 p-1.5 sm:p-2 rounded-2xl border border-rose-100 flex flex-col justify-between items-center text-center">
+          <div class="flex items-center justify-center gap-0.5 text-[10px] font-bold text-rose-600 mb-1 tracking-tighter">
+            <i data-lucide="flame" class="w-3 h-3 shrink-0 hidden sm:inline"></i> 운동시간
           </div>
-          <div class="flex items-center justify-between">
-            <button type="button" onclick="adjustVal('workTime', -5, 5); applyWorkTimeToAll();" class="w-6 h-6 rounded-lg bg-white border border-rose-200 text-rose-600 flex items-center justify-center font-bold text-sm active:scale-90 shadow-xs">−</button>
-            <input type="number" id="workTime" value="30" min="5" max="600" onchange="applyWorkTimeToAll(); saveSettings();" class="w-10 bg-transparent text-center font-black text-rose-600 text-base focus:outline-none">
-            <button type="button" onclick="adjustVal('workTime', 5, 600); applyWorkTimeToAll();" class="w-6 h-6 rounded-lg bg-white border border-rose-200 text-rose-600 flex items-center justify-center font-bold text-sm active:scale-90 shadow-xs">+</button>
-          </div>
-        </div>
-
-        <div class="bg-blue-50/60 p-2 rounded-2xl border border-blue-100 flex flex-col justify-between">
-          <div class="flex items-center gap-1 text-[11px] font-bold text-blue-600 mb-0.5">
-            <i data-lucide="coffee" class="w-3 h-3"></i> 동작 간 휴식(초)
-          </div>
-          <div class="flex items-center justify-between">
-            <button type="button" onclick="adjustVal('restTime', -5, 0)" class="w-6 h-6 rounded-lg bg-white border border-blue-200 text-blue-600 flex items-center justify-center font-bold text-sm active:scale-90 shadow-xs">−</button>
-            <input type="number" id="restTime" value="0" min="0" max="180" onchange="saveSettings()" class="w-10 bg-transparent text-center font-black text-blue-600 text-base focus:outline-none">
-            <button type="button" onclick="adjustVal('restTime', 5, 180)" class="w-6 h-6 rounded-lg bg-white border border-blue-200 text-blue-600 flex items-center justify-center font-bold text-sm active:scale-90 shadow-xs">+</button>
+          <div class="flex items-center justify-between w-full">
+            <button type="button" onclick="adjustVal('workTime', -5, 5); applyWorkTimeToAll();" class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white border border-rose-200 text-rose-600 flex items-center justify-center font-bold text-xs active:scale-90 shadow-2xs shrink-0">−</button>
+            <input type="number" id="workTime" value="30" min="5" max="600" onchange="applyWorkTimeToAll(); saveSettings();" class="w-full min-w-0 bg-transparent text-center font-black text-rose-600 text-xs sm:text-sm focus:outline-none">
+            <button type="button" onclick="adjustVal('workTime', 5, 600); applyWorkTimeToAll();" class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white border border-rose-200 text-rose-600 flex items-center justify-center font-bold text-xs active:scale-90 shadow-2xs shrink-0">+</button>
           </div>
         </div>
 
-        <div class="bg-amber-50/60 p-2 rounded-2xl border border-amber-100 flex flex-col justify-between">
-          <div class="flex items-center gap-1 text-[11px] font-bold text-amber-700 mb-0.5">
-            <i data-lucide="repeat" class="w-3 h-3"></i> 세트 수
+        <div class="bg-blue-50/60 p-1.5 sm:p-2 rounded-2xl border border-blue-100 flex flex-col justify-between items-center text-center">
+          <div class="flex items-center justify-center gap-0.5 text-[10px] font-bold text-blue-600 mb-1 tracking-tighter">
+            <i data-lucide="coffee" class="w-3 h-3 shrink-0 hidden sm:inline"></i> 동작휴식
           </div>
-          <div class="flex items-center justify-between">
-            <button type="button" onclick="adjustVal('sets', -1, 1)" class="w-6 h-6 rounded-lg bg-white border border-amber-200 text-amber-700 flex items-center justify-center font-bold text-sm active:scale-90 shadow-xs">−</button>
-            <input type="number" id="sets" value="1" min="1" max="20" onchange="saveSettings()" class="w-10 bg-transparent text-center font-black text-amber-700 text-base focus:outline-none">
-            <button type="button" onclick="adjustVal('sets', 1, 20)" class="w-6 h-6 rounded-lg bg-white border border-amber-200 text-amber-700 flex items-center justify-center font-bold text-sm active:scale-90 shadow-xs">+</button>
+          <div class="flex items-center justify-between w-full">
+            <button type="button" onclick="adjustVal('restTime', -5, 0)" class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white border border-blue-200 text-blue-600 flex items-center justify-center font-bold text-xs active:scale-90 shadow-2xs shrink-0">−</button>
+            <input type="number" id="restTime" value="0" min="0" max="180" onchange="saveSettings()" class="w-full min-w-0 bg-transparent text-center font-black text-blue-600 text-xs sm:text-sm focus:outline-none">
+            <button type="button" onclick="adjustVal('restTime', 5, 180)" class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white border border-blue-200 text-blue-600 flex items-center justify-center font-bold text-xs active:scale-90 shadow-2xs shrink-0">+</button>
           </div>
         </div>
 
-        <div class="bg-purple-50/60 p-2 rounded-2xl border border-purple-100 flex flex-col justify-between">
-          <div class="flex items-center gap-1 text-[11px] font-bold text-purple-700 mb-0.5">
-            <i data-lucide="hourglass" class="w-3 h-3"></i> 세트 간 휴식(초)
+        <div class="bg-amber-50/60 p-1.5 sm:p-2 rounded-2xl border border-amber-100 flex flex-col justify-between items-center text-center">
+          <div class="flex items-center justify-center gap-0.5 text-[10px] font-bold text-amber-700 mb-1 tracking-tighter">
+            <i data-lucide="repeat" class="w-3 h-3 shrink-0 hidden sm:inline"></i> 세트 수
           </div>
-          <div class="flex items-center justify-between">
-            <button type="button" onclick="adjustVal('setRestTime', -5, 0)" class="w-6 h-6 rounded-lg bg-white border border-purple-200 text-purple-700 flex items-center justify-center font-bold text-sm active:scale-90 shadow-xs">−</button>
-            <input type="number" id="setRestTime" value="30" min="0" max="300" onchange="saveSettings()" class="w-10 bg-transparent text-center font-black text-purple-700 text-base focus:outline-none">
-            <button type="button" onclick="adjustVal('setRestTime', 5, 300)" class="w-6 h-6 rounded-lg bg-white border border-purple-200 text-purple-700 flex items-center justify-center font-bold text-sm active:scale-90 shadow-xs">+</button>
+          <div class="flex items-center justify-between w-full">
+            <button type="button" onclick="adjustVal('sets', -1, 1)" class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white border border-amber-200 text-amber-700 flex items-center justify-center font-bold text-xs active:scale-90 shadow-2xs shrink-0">−</button>
+            <input type="number" id="sets" value="1" min="1" max="20" onchange="saveSettings()" class="w-full min-w-0 bg-transparent text-center font-black text-amber-700 text-xs sm:text-sm focus:outline-none">
+            <button type="button" onclick="adjustVal('sets', 1, 20)" class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white border border-amber-200 text-amber-700 flex items-center justify-center font-bold text-xs active:scale-90 shadow-2xs shrink-0">+</button>
+          </div>
+        </div>
+
+        <div class="bg-purple-50/60 p-1.5 sm:p-2 rounded-2xl border border-purple-100 flex flex-col justify-between items-center text-center">
+          <div class="flex items-center justify-center gap-0.5 text-[10px] font-bold text-purple-700 mb-1 tracking-tighter">
+            <i data-lucide="hourglass" class="w-3 h-3 shrink-0 hidden sm:inline"></i> 세트휴식
+          </div>
+          <div class="flex items-center justify-between w-full">
+            <button type="button" onclick="adjustVal('setRestTime', -5, 0)" class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white border border-purple-200 text-purple-700 flex items-center justify-center font-bold text-xs active:scale-90 shadow-2xs shrink-0">−</button>
+            <input type="number" id="setRestTime" value="30" min="0" max="300" onchange="saveSettings()" class="w-full min-w-0 bg-transparent text-center font-black text-purple-700 text-xs sm:text-sm focus:outline-none">
+            <button type="button" onclick="adjustVal('setRestTime', 5, 300)" class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white border border-purple-200 text-purple-700 flex items-center justify-center font-bold text-xs active:scale-90 shadow-2xs shrink-0">+</button>
           </div>
         </div>
       </div>
