@@ -2156,15 +2156,15 @@
     }
 
     // ==================== 매일 운동 관리 달력 (CALENDAR LOGIC) ====================
-    const CAL_RULES_KEY = 'workout_weekly_rules_v4';
-    const CAL_LOGS_KEY = 'workout_daily_logs_v4';
-    const CAL_INIT_FLAG_KEY = 'workout_weekly_initialized_v4';
+    const CAL_RULES_KEY = 'workout_weekly_rules_v5';
+    const CAL_LOGS_KEY = 'workout_daily_logs_v5';
+    const CAL_INIT_FLAG_KEY = 'workout_weekly_initialized_v5';
     const WEEKDAY_LABELS = ['일', '월', '화', '수', '목', '금', '토'];
 
     // 사용자 지정 주간 운동 스케줄 (월~토)
     const DEFAULT_WEEKLY_SCHEDULE = [
-      { id: 'rule_morning_stretch', routineName: '아침 기상전 스트레칭', days: [1, 2, 3, 4, 5, 6] },
-      { id: 'rule_lunch_stretch', routineName: '점심 의자 스트레칭', days: [1, 2, 3, 4, 5, 6] },
+      { id: 'rule_morning_stretch', routineName: '아침 기상전 스트레칭, 수영', days: [1, 2, 3, 4, 5, 6] },
+      { id: 'rule_lunch_stretch', routineName: '점심 의자 스트레칭, 걷기', days: [1, 2, 3, 4, 5, 6] },
       { id: 'rule_evening_lower', routineName: '저녁 근력운동(하체)', days: [1, 4] },
       { id: 'rule_evening_shoulder', routineName: '저녁 근력운동(어깨)', days: [2] },
       { id: 'rule_evening_back', routineName: '저녁 근력운동(등)', days: [3] },
