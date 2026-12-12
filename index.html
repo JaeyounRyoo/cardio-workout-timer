@@ -104,6 +104,7 @@
           <button type="button" onclick="applyWorkoutPreset('belly')" class="py-1 px-2 rounded-xl text-xs font-extrabold bg-rose-100/80 text-rose-800 hover:bg-rose-200 border border-rose-200/60 transition active:scale-95 text-center">서서뱃살</button>
           <button type="button" onclick="applyWorkoutPreset('abs')" class="py-1 px-2 rounded-xl text-xs font-extrabold bg-pink-100/80 text-pink-800 hover:bg-pink-200 border border-pink-200/60 transition active:scale-95 text-center">누워뱃살</button>
           <button type="button" onclick="applyWorkoutPreset('plank')" class="py-1 px-2 rounded-xl text-xs font-extrabold bg-amber-100/80 text-amber-800 hover:bg-amber-200 border border-amber-200/60 transition active:scale-95 text-center">코어(플랭크)</button>
+          <button type="button" onclick="applyWorkoutPreset('dumbbell')" class="py-1 px-2 rounded-xl text-xs font-extrabold bg-orange-100/80 text-orange-800 hover:bg-orange-200 border border-orange-200/60 transition active:scale-95 text-center">Dumbell 전신</button>
         </div>
       </div>
 
@@ -787,6 +788,22 @@
           { name: '무릎을 옆구리로(Plank Side Knee Crunches)', time: 30 },
           { name: '다리를 팔 사이로(Side Kick Through)', time: 30 }
         ]
+      },
+      dumbbell: {
+        name: 'Dumbell 전신 운동',
+        workTime: 20,
+        restTime: 10,
+        sets: 3,
+        setRestTime: 60,
+        exercises: [
+          { name: 'Squat + Front Raise', time: 20 },
+          { name: 'Squat + Shoulder Press', time: 20 },
+          { name: 'Rumanian Dead Lift + Bentover Row', time: 20 },
+          { name: 'Reverse Lunge + Lateral Raise', time: 20 },
+          { name: 'Sumo Squat + Bicep Curl', time: 20 },
+          { name: 'Goblet Squat Pause', time: 20 },
+          { name: 'Dumbell Swings', time: 20 }
+        ]
       }
     };
 
@@ -1468,6 +1485,87 @@
       if (userBgMusicUrl) URL.revokeObjectURL(userBgMusicUrl);
       userBgMusicUrl = URL.createObjectURL(file);
       userBgMusicName = file.name;
+
+      if (!bgAudio) {
+        bgAudio = new Audio();
+        bgAudio.loop = true;
+      }
+      bgAudio.src = userBgMusicUrl;
+      bgAudio.volume = targetBgVolume;
+
+      saveMusicToDB(file);
+
+      document.getElementById('bgMusicControls').classList.remove('hidden');
+      document.getElementById('bgMusicName').textContent = `[인앱 내장됨] ${userBgMusicName}`;
+      showToast(`'${file.name}' 음원이 인앱으로 영구 저장되었습니다.`);
+      lucide.createIcons();
+    }
+
+    function removeBgMusic() {
+      if (bgAudio) {
+        bgAudio.pause();
+        bgAudio.currentTime = 0;
+        bgAudio = null;
+      }
+      if (userBgMusicUrl) {
+        URL.revokeObjectURL(userBgMusicUrl);
+        userBgMusicUrl = null;
+      }
+      userBgMusicName = '';
+      deleteMusicFromDB();
+      document.getElementById('bgMusicControls').classList.add('hidden');
+      document.getElementById('bgMusicInput').value = '';
+      showToast('배경음원이 해제되었습니다.');
+    }
+
+    function setBgMusicVolume(val) {
+      targetBgVolume = parseFloat(val);
+      if (bgAudio) {
+        bgAudio.volume = targetBgVolume;
+      }
+    }
+
+    function duckMusic(factor = 1.0) {
+      // 안내 멘트 중에도 배경음악 볼륨을 줄이지 않고 일정하게 유지
+      if (!bgAudio) return;
+      isDucking = false;
+      bgAudio.volume = targetBgVolume;
+    }
+
+    function startBgMusic() {
+      if (bgAudio && userBgMusicUrl) {
+        bgAudio.volume = targetBgVolume;
+        bgAudio.play().catch(() => {});
+      }
+    }
+
+    function pauseBgMusic() {
+      if (bgAudio) bgAudio.pause();
+    }
+
+    function stopBgMusic() {
+      if (bgAudio) {
+        bgAudio.pause();
+        bgAudio.currentTime = 0;
+      }
+    }
+
+    function playBeep(freq = 440, duration = 0.15) {
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.35, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
 
     function speak(text, lang = 'en-US') {
       if (!document.getElementById('voiceGuide')?.checked) return;
