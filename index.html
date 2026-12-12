@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>맞춤 유산소 루틴 타이머</title>
+  <title>운동 루틴</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Lucide Icons -->
@@ -77,18 +77,19 @@
             <i data-lucide="timer" class="w-5 h-5"></i>
           </div>
           <div>
-            <h1 class="text-lg font-black text-slate-800 tracking-tight">맞춤 루틴 타이머</h1>
+            <h1 class="text-lg font-black text-slate-800 tracking-tight">운동 루틴</h1>
             <p class="text-[11px] text-slate-400 font-medium">유산소 & 인터벌 트레이닝</p>
           </div>
         </div>
-        <button type="button" onclick="openCalendarView()" class="px-3 py-2 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-extrabold flex items-center gap-1.5 transition active:scale-95 shadow-2xs relative">
-          <i data-lucide="calendar-days" class="w-4 h-4 text-emerald-600"></i>
+        <!-- 매일 운동 관리 달력 전환 버튼 -->
+        <button type="button" onclick="openCalendarView()" class="relative px-3 py-1.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 font-extrabold text-xs transition active:scale-95 flex items-center gap-1.5 shadow-xs">
+          <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-emerald-600"></i>
           <span>운동 달력</span>
-          <span id="todayPendingDot" class="hidden w-2 h-2 rounded-full bg-rose-500 absolute -top-0.5 -right-0.5 animate-ping"></span>
+          <span id="calendarTodayBadge" class="hidden w-2 h-2 rounded-full bg-rose-500 animate-ping absolute -top-0.5 -right-0.5"></span>
         </button>
       </div>
 
-      <!-- 추천 프리셋 버튼 (스크롤 없이 전체 노출) -->
+      <!-- 추천 프리셋 버튼 -->
       <div class="bg-slate-50/80 p-2.5 rounded-2xl border border-slate-200/80 space-y-1.5">
         <div class="text-[10px] font-bold text-slate-400 flex items-center gap-1">
           <i data-lucide="sparkles" class="w-3 h-3 text-emerald-500"></i> 추천 루틴 바로가기
@@ -97,6 +98,9 @@
           <button type="button" onclick="applyWorkoutPreset('running')" class="py-1 px-2.5 rounded-xl text-xs font-black bg-cyan-500 text-white hover:bg-cyan-600 shadow-sm shadow-cyan-500/30 transition active:scale-95 text-center flex items-center gap-1">
             <i data-lucide="flame" class="w-3 h-3"></i>인터벌러닝(30분)
           </button>
+          <button type="button" onclick="applyWorkoutPreset('dumbell')" class="py-1 px-2.5 rounded-xl text-xs font-black bg-orange-500 text-white hover:bg-orange-600 shadow-sm shadow-orange-500/30 transition active:scale-95 text-center flex items-center gap-1">
+            <i data-lucide="dumbbell" class="w-3 h-3"></i>Dumbell 전신 운동
+          </button>
           <button type="button" onclick="applyWorkoutPreset('lunch')" class="py-1 px-2 rounded-xl text-xs font-extrabold bg-blue-100/80 text-blue-800 hover:bg-blue-200 border border-blue-200/60 transition active:scale-95 text-center">점심의자</button>
           <button type="button" onclick="applyWorkoutPreset('morning')" class="py-1 px-2 rounded-xl text-xs font-extrabold bg-emerald-100/80 text-emerald-800 hover:bg-emerald-200 border border-emerald-200/60 transition active:scale-95 text-center">기상전</button>
           <button type="button" onclick="applyWorkoutPreset('night')" class="py-1 px-2 rounded-xl text-xs font-extrabold bg-indigo-100/80 text-indigo-800 hover:bg-indigo-200 border border-indigo-200/60 transition active:scale-95 text-center">취침전</button>
@@ -104,7 +108,6 @@
           <button type="button" onclick="applyWorkoutPreset('belly')" class="py-1 px-2 rounded-xl text-xs font-extrabold bg-rose-100/80 text-rose-800 hover:bg-rose-200 border border-rose-200/60 transition active:scale-95 text-center">서서뱃살</button>
           <button type="button" onclick="applyWorkoutPreset('abs')" class="py-1 px-2 rounded-xl text-xs font-extrabold bg-pink-100/80 text-pink-800 hover:bg-pink-200 border border-pink-200/60 transition active:scale-95 text-center">누워뱃살</button>
           <button type="button" onclick="applyWorkoutPreset('plank')" class="py-1 px-2 rounded-xl text-xs font-extrabold bg-amber-100/80 text-amber-800 hover:bg-amber-200 border border-amber-200/60 transition active:scale-95 text-center">코어(플랭크)</button>
-          <button type="button" onclick="applyWorkoutPreset('dumbbell')" class="py-1 px-2 rounded-xl text-xs font-extrabold bg-orange-100/80 text-orange-800 hover:bg-orange-200 border border-orange-200/60 transition active:scale-95 text-center">Dumbell 전신</button>
         </div>
       </div>
 
@@ -130,54 +133,58 @@
         </div>
       </div>
 
-      <!-- 타이머 기본 설정 그리드 (4개 메뉴 한 줄 배치 & 루틴 관리 위 위치) -->
+      <!-- 타이머 기본 설정 4열 한 줄 배치 -->
       <div class="grid grid-cols-4 gap-1.5">
-        <div class="bg-rose-50/60 p-1.5 sm:p-2 rounded-2xl border border-rose-100 flex flex-col justify-between items-center text-center">
-          <div class="flex items-center justify-center gap-0.5 text-[10px] font-bold text-rose-600 mb-1 tracking-tighter">
-            <i data-lucide="flame" class="w-3 h-3 shrink-0 hidden sm:inline"></i> 운동시간
+        <div class="bg-rose-50/60 p-1.5 rounded-2xl border border-rose-100 flex flex-col justify-between">
+          <div class="flex items-center justify-center gap-0.5 text-[10px] font-bold text-rose-600 mb-0.5 truncate">
+            <i data-lucide="flame" class="w-2.5 h-2.5 shrink-0"></i>
+            <span class="truncate">운동시간</span>
           </div>
-          <div class="flex items-center justify-between w-full">
-            <button type="button" onclick="adjustVal('workTime', -5, 5); applyWorkTimeToAll();" class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white border border-rose-200 text-rose-600 flex items-center justify-center font-bold text-xs active:scale-90 shadow-2xs shrink-0">−</button>
-            <input type="number" id="workTime" value="30" min="5" max="600" onchange="applyWorkTimeToAll(); saveSettings();" class="w-full min-w-0 bg-transparent text-center font-black text-rose-600 text-xs sm:text-sm focus:outline-none">
-            <button type="button" onclick="adjustVal('workTime', 5, 600); applyWorkTimeToAll();" class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white border border-rose-200 text-rose-600 flex items-center justify-center font-bold text-xs active:scale-90 shadow-2xs shrink-0">+</button>
-          </div>
-        </div>
-
-        <div class="bg-blue-50/60 p-1.5 sm:p-2 rounded-2xl border border-blue-100 flex flex-col justify-between items-center text-center">
-          <div class="flex items-center justify-center gap-0.5 text-[10px] font-bold text-blue-600 mb-1 tracking-tighter">
-            <i data-lucide="coffee" class="w-3 h-3 shrink-0 hidden sm:inline"></i> 동작휴식
-          </div>
-          <div class="flex items-center justify-between w-full">
-            <button type="button" onclick="adjustVal('restTime', -5, 0)" class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white border border-blue-200 text-blue-600 flex items-center justify-center font-bold text-xs active:scale-90 shadow-2xs shrink-0">−</button>
-            <input type="number" id="restTime" value="0" min="0" max="180" onchange="saveSettings()" class="w-full min-w-0 bg-transparent text-center font-black text-blue-600 text-xs sm:text-sm focus:outline-none">
-            <button type="button" onclick="adjustVal('restTime', 5, 180)" class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white border border-blue-200 text-blue-600 flex items-center justify-center font-bold text-xs active:scale-90 shadow-2xs shrink-0">+</button>
+          <div class="flex items-center justify-between gap-0.5">
+            <button type="button" onclick="adjustVal('workTime', -5, 5); applyWorkTimeToAll();" class="w-5 h-5 rounded-md bg-white border border-rose-200 text-rose-600 flex items-center justify-center font-bold text-xs active:scale-90 shadow-xs shrink-0">−</button>
+            <input type="number" id="workTime" value="30" min="5" max="600" onchange="applyWorkTimeToAll(); saveSettings();" class="w-7 bg-transparent text-center font-black text-rose-600 text-xs sm:text-sm focus:outline-none">
+            <button type="button" onclick="adjustVal('workTime', 5, 600); applyWorkTimeToAll();" class="w-5 h-5 rounded-md bg-white border border-rose-200 text-rose-600 flex items-center justify-center font-bold text-xs active:scale-90 shadow-xs shrink-0">+</button>
           </div>
         </div>
 
-        <div class="bg-amber-50/60 p-1.5 sm:p-2 rounded-2xl border border-amber-100 flex flex-col justify-between items-center text-center">
-          <div class="flex items-center justify-center gap-0.5 text-[10px] font-bold text-amber-700 mb-1 tracking-tighter">
-            <i data-lucide="repeat" class="w-3 h-3 shrink-0 hidden sm:inline"></i> 세트 수
+        <div class="bg-blue-50/60 p-1.5 rounded-2xl border border-blue-100 flex flex-col justify-between">
+          <div class="flex items-center justify-center gap-0.5 text-[10px] font-bold text-blue-600 mb-0.5 truncate">
+            <i data-lucide="coffee" class="w-2.5 h-2.5 shrink-0"></i>
+            <span class="truncate">동작휴식</span>
           </div>
-          <div class="flex items-center justify-between w-full">
-            <button type="button" onclick="adjustVal('sets', -1, 1)" class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white border border-amber-200 text-amber-700 flex items-center justify-center font-bold text-xs active:scale-90 shadow-2xs shrink-0">−</button>
-            <input type="number" id="sets" value="1" min="1" max="20" onchange="saveSettings()" class="w-full min-w-0 bg-transparent text-center font-black text-amber-700 text-xs sm:text-sm focus:outline-none">
-            <button type="button" onclick="adjustVal('sets', 1, 20)" class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white border border-amber-200 text-amber-700 flex items-center justify-center font-bold text-xs active:scale-90 shadow-2xs shrink-0">+</button>
+          <div class="flex items-center justify-between gap-0.5">
+            <button type="button" onclick="adjustVal('restTime', -5, 0)" class="w-5 h-5 rounded-md bg-white border border-blue-200 text-blue-600 flex items-center justify-center font-bold text-xs active:scale-90 shadow-xs shrink-0">−</button>
+            <input type="number" id="restTime" value="0" min="0" max="180" onchange="saveSettings()" class="w-7 bg-transparent text-center font-black text-blue-600 text-xs sm:text-sm focus:outline-none">
+            <button type="button" onclick="adjustVal('restTime', 5, 180)" class="w-5 h-5 rounded-md bg-white border border-blue-200 text-blue-600 flex items-center justify-center font-bold text-xs active:scale-90 shadow-xs shrink-0">+</button>
           </div>
         </div>
 
-        <div class="bg-purple-50/60 p-1.5 sm:p-2 rounded-2xl border border-purple-100 flex flex-col justify-between items-center text-center">
-          <div class="flex items-center justify-center gap-0.5 text-[10px] font-bold text-purple-700 mb-1 tracking-tighter">
-            <i data-lucide="hourglass" class="w-3 h-3 shrink-0 hidden sm:inline"></i> 세트휴식
+        <div class="bg-amber-50/60 p-1.5 rounded-2xl border border-amber-100 flex flex-col justify-between">
+          <div class="flex items-center justify-center gap-0.5 text-[10px] font-bold text-amber-700 mb-0.5 truncate">
+            <i data-lucide="repeat" class="w-2.5 h-2.5 shrink-0"></i>
+            <span class="truncate">세트 수</span>
           </div>
-          <div class="flex items-center justify-between w-full">
-            <button type="button" onclick="adjustVal('setRestTime', -5, 0)" class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white border border-purple-200 text-purple-700 flex items-center justify-center font-bold text-xs active:scale-90 shadow-2xs shrink-0">−</button>
-            <input type="number" id="setRestTime" value="30" min="0" max="300" onchange="saveSettings()" class="w-full min-w-0 bg-transparent text-center font-black text-purple-700 text-xs sm:text-sm focus:outline-none">
-            <button type="button" onclick="adjustVal('setRestTime', 5, 300)" class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-white border border-purple-200 text-purple-700 flex items-center justify-center font-bold text-xs active:scale-90 shadow-2xs shrink-0">+</button>
+          <div class="flex items-center justify-between gap-0.5">
+            <button type="button" onclick="adjustVal('sets', -1, 1)" class="w-5 h-5 rounded-md bg-white border border-amber-200 text-amber-700 flex items-center justify-center font-bold text-xs active:scale-90 shadow-xs shrink-0">−</button>
+            <input type="number" id="sets" value="1" min="1" max="20" onchange="saveSettings()" class="w-7 bg-transparent text-center font-black text-amber-700 text-xs sm:text-sm focus:outline-none">
+            <button type="button" onclick="adjustVal('sets', 1, 20)" class="w-5 h-5 rounded-md bg-white border border-amber-200 text-amber-700 flex items-center justify-center font-bold text-xs active:scale-90 shadow-xs shrink-0">+</button>
+          </div>
+        </div>
+
+        <div class="bg-purple-50/60 p-1.5 rounded-2xl border border-purple-100 flex flex-col justify-between">
+          <div class="flex items-center justify-center gap-0.5 text-[10px] font-bold text-purple-700 mb-0.5 truncate">
+            <i data-lucide="hourglass" class="w-2.5 h-2.5 shrink-0"></i>
+            <span class="truncate">세트휴식</span>
+          </div>
+          <div class="flex items-center justify-between gap-0.5">
+            <button type="button" onclick="adjustVal('setRestTime', -5, 0)" class="w-5 h-5 rounded-md bg-white border border-purple-200 text-purple-700 flex items-center justify-center font-bold text-xs active:scale-90 shadow-xs shrink-0">−</button>
+            <input type="number" id="setRestTime" value="30" min="0" max="300" onchange="saveSettings()" class="w-7 bg-transparent text-center font-black text-purple-700 text-xs sm:text-sm focus:outline-none">
+            <button type="button" onclick="adjustVal('setRestTime', 5, 300)" class="w-5 h-5 rounded-md bg-white border border-purple-200 text-purple-700 flex items-center justify-center font-bold text-xs active:scale-90 shadow-xs shrink-0">+</button>
           </div>
         </div>
       </div>
 
-      <!-- 루틴 관리 섹션 (드롭다운 & 새 루틴 이름 저장) -->
+      <!-- 루틴 관리 섹션 -->
       <div class="bg-slate-50/80 p-2.5 rounded-2xl border border-slate-200/80 space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-bold text-slate-500 flex items-center gap-1">
@@ -185,7 +192,6 @@
           </span>
         </div>
 
-        <!-- 루틴 불러오기 / 삭제 -->
         <div class="flex gap-1.5 items-center w-full">
           <div class="relative flex-1 min-w-0">
             <select id="routineSelect" onchange="loadSelectedRoutine()" class="w-full bg-white border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl px-2.5 py-1.5 pr-7 appearance-none focus:outline-none focus:ring-2 focus:ring-emerald-400 truncate">
@@ -198,7 +204,6 @@
           </button>
         </div>
 
-        <!-- 현재 루틴 저장/수정 -->
         <div class="flex gap-1.5 items-center w-full">
           <input type="text" id="routineName" oninput="handleRoutineNameInput()" placeholder="새 루틴 이름 입력..." class="flex-1 min-w-0 bg-white border border-slate-200 text-slate-700 text-xs font-medium rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-400">
           <button type="button" onclick="saveRoutine()" class="shrink-0 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-xs transition active:scale-95 flex items-center gap-1">
@@ -246,7 +251,7 @@
                 타바타 음악 (MP3 믹싱)
                 <span class="text-[9px] font-bold bg-teal-200/70 text-teal-800 px-1 py-0.2 rounded shrink-0">권장</span>
               </div>
-              <div class="text-[10px] text-teal-600 font-medium truncate">운동 시 재생 & 휴식 시 일시정지</div>
+              <div class="text-[10px] text-teal-600 font-medium truncate">준비부터 완료까지 일정 음량 재생</div>
             </div>
           </div>
 
@@ -274,51 +279,48 @@
         </div>
       </div>
 
-      <!-- 옵션 3종 한 줄(3열 그리드) 컴팩트 배치 -->
-      <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
-        <!-- 1. 음성 & 알림음 -->
-        <div class="flex flex-col justify-between p-2 sm:p-2.5 bg-slate-50 rounded-2xl border border-slate-200/80">
-          <div class="flex items-center justify-between">
-            <i data-lucide="volume-2" class="w-3.5 h-3.5 text-emerald-600"></i>
-            <label class="relative inline-flex items-center cursor-pointer shrink-0">
-              <input type="checkbox" id="voiceGuide" checked onchange="saveSettings()" class="sr-only peer">
-              <div class="w-7 h-4 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-emerald-500"></div>
-            </label>
-          </div>
-          <div class="mt-2">
-            <div class="text-[11px] font-bold text-slate-700 leading-tight truncate">음성&알림음</div>
-            <div class="text-[9px] text-slate-400 truncate">안내 및 비프음</div>
-          </div>
-        </div>
-
-        <!-- 2. 심장박동 사운드 -->
-        <div class="flex flex-col justify-between p-2 sm:p-2.5 bg-slate-50 rounded-2xl border border-slate-200/80">
-          <div class="flex items-center justify-between">
-            <i data-lucide="heart-pulse" class="w-3.5 h-3.5 text-rose-500"></i>
-            <label class="relative inline-flex items-center cursor-pointer shrink-0">
-              <input type="checkbox" id="beatSound" checked onchange="saveSettings()" class="sr-only peer">
-              <div class="w-7 h-4 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-rose-500"></div>
-            </label>
-          </div>
-          <div class="mt-2">
-            <div class="text-[11px] font-bold text-slate-700 leading-tight truncate">심장박동음</div>
-            <div class="text-[9px] text-slate-400 truncate">러닝 외 박동음</div>
-          </div>
-        </div>
-
-        <!-- 3. 러닝 케이던스 -->
-        <div class="flex flex-col justify-between p-2 sm:p-2.5 bg-gradient-to-br from-cyan-50/90 to-blue-50/90 rounded-2xl border border-cyan-200/90">
-          <div class="flex items-center justify-between">
-            <i data-lucide="gauge" class="w-3.5 h-3.5 text-cyan-600"></i>
-            <span id="cadenceValDisplay" class="text-[11px] font-black text-cyan-700 font-mono">180 SPM</span>
-          </div>
-          <div class="mt-1.5">
-            <div class="text-[11px] font-bold text-cyan-900 leading-tight truncate">러닝 케이던스</div>
-            <div class="flex items-center justify-between mt-1 gap-1">
-              <button type="button" onclick="adjustCadence(-5)" class="w-5 h-5 rounded-md bg-white border border-cyan-200 text-cyan-700 font-bold text-[10px] active:scale-90 shadow-2xs flex items-center justify-center shrink-0">−</button>
-              <input type="range" id="cadenceSlider" min="160" max="200" step="1" value="180" oninput="setCadence(this.value)" class="w-full accent-cyan-600 h-1 bg-cyan-100 rounded-lg cursor-pointer">
-              <button type="button" onclick="adjustCadence(5)" class="w-5 h-5 rounded-md bg-white border border-cyan-200 text-cyan-700 font-bold text-[10px] active:scale-90 shadow-2xs flex items-center justify-center shrink-0">+</button>
+      <!-- 옵션 & 케이던스 3열 한 줄 배치 -->
+      <div class="grid grid-cols-3 gap-1.5">
+        <div class="flex items-center justify-between p-2 bg-slate-50 rounded-2xl border border-slate-200/80 gap-1 min-w-0">
+          <div class="flex items-center gap-1 min-w-0">
+            <i data-lucide="volume-2" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+            <div class="min-w-0">
+              <div class="text-[10px] sm:text-[11px] font-bold text-slate-700 truncate leading-tight">음성&알림</div>
+              <div class="text-[8px] text-slate-400 truncate">코치 보이스</div>
             </div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input type="checkbox" id="voiceGuide" checked onchange="saveSettings()" class="sr-only peer">
+            <div class="w-7 h-4 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-3 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-emerald-500"></div>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between p-2 bg-slate-50 rounded-2xl border border-slate-200/80 gap-1 min-w-0">
+          <div class="flex items-center gap-1 min-w-0">
+            <i data-lucide="heart-pulse" class="w-3.5 h-3.5 text-rose-500 shrink-0"></i>
+            <div class="min-w-0">
+              <div class="text-[10px] sm:text-[11px] font-bold text-slate-700 truncate leading-tight">박동사운드</div>
+              <div class="text-[8px] text-slate-400 truncate">러닝 시 무음</div>
+            </div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input type="checkbox" id="beatSound" checked onchange="saveSettings()" class="sr-only peer">
+            <div class="w-7 h-4 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-3 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-rose-500"></div>
+          </label>
+        </div>
+
+        <div class="flex flex-col justify-center p-2 bg-cyan-50/70 rounded-2xl border border-cyan-200/90 min-w-0 space-y-1">
+          <div class="flex items-center justify-between gap-0.5">
+            <div class="flex items-center gap-0.5 min-w-0">
+              <i data-lucide="gauge" class="w-3 h-3 text-cyan-600 shrink-0"></i>
+              <span class="text-[10px] font-extrabold text-cyan-900 truncate">케이던스</span>
+            </div>
+            <span id="cadenceValDisplay" class="text-[10px] font-black text-cyan-700 font-mono shrink-0">180</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="adjustCadence(-5)" class="w-4 h-4 rounded bg-white border border-cyan-200 text-cyan-700 font-bold text-[10px] active:scale-90 flex items-center justify-center shrink-0">−</button>
+            <input type="range" id="cadenceSlider" min="160" max="200" step="1" value="180" oninput="setCadence(this.value)" class="w-full accent-cyan-600 h-1 bg-slate-200 rounded-lg cursor-pointer">
+            <button type="button" onclick="adjustCadence(5)" class="w-4 h-4 rounded bg-white border border-cyan-200 text-cyan-700 font-bold text-[10px] active:scale-90 flex items-center justify-center shrink-0">+</button>
           </div>
         </div>
       </div>
@@ -330,120 +332,9 @@
 
     </div>
 
-    <!-- ==================== 1-B. 매일 운동 관리 달력 화면 (CALENDAR VIEW) ==================== -->
-    <div id="calendarView" class="hidden p-4 sm:p-5 space-y-3 bg-white">
-      
-      <!-- 달력 상단 헤더 -->
-      <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-sm">
-            <i data-lucide="calendar-check-2" class="w-4 h-4"></i>
-          </div>
-          <div>
-            <h2 class="text-base font-black text-slate-800 tracking-tight">매일 운동 관리 달력</h2>
-            <p class="text-[10px] text-slate-400 font-medium">요일별 루틴 배정 & 일일 운동 체크</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeCalendarView()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold flex items-center gap-1 transition">
-          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-          <span>타이머로</span>
-        </button>
-      </div>
-
-      <!-- 요일별 운동 스케줄 배정 카드 -->
-      <div class="bg-gradient-to-br from-emerald-50/90 to-teal-50/80 p-3 rounded-2xl border border-emerald-200/80 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-black text-emerald-900 flex items-center gap-1">
-            <i data-lucide="calendar-plus" class="w-3.5 h-3.5 text-emerald-600"></i> 요일별 운동 일정 추가
-          </span>
-          <button type="button" onclick="resetDefaultWeeklySchedule()" class="text-[10px] font-bold text-emerald-700 bg-white/90 hover:bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-200/80 transition">
-            기본 시간표 복원
-          </button>
-        </div>
-
-        <!-- 직접 운동명 입력 또는 빠른 선택 -->
-        <div class="flex gap-1.5 items-center w-full">
-          <input type="text" id="calCustomExerciseInput" placeholder="운동 입력 (예: 아침 수영, 저녁 코어)..." class="flex-1 min-w-0 bg-white border border-emerald-200 text-slate-700 text-xs font-bold rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-400">
-        </div>
-
-        <!-- 요일 다중 선택 토글 버튼 (월~일) -->
-        <div class="flex items-center justify-between gap-1">
-          <button type="button" data-day="1" onclick="toggleWeekdayBtn(this)" class="cal-day-btn flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-white border border-slate-200 text-slate-600 transition">월</button>
-          <button type="button" data-day="2" onclick="toggleWeekdayBtn(this)" class="cal-day-btn flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-white border border-slate-200 text-slate-600 transition">화</button>
-          <button type="button" data-day="3" onclick="toggleWeekdayBtn(this)" class="cal-day-btn flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-white border border-slate-200 text-slate-600 transition">수</button>
-          <button type="button" data-day="4" onclick="toggleWeekdayBtn(this)" class="cal-day-btn flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-white border border-slate-200 text-slate-600 transition">목</button>
-          <button type="button" data-day="5" onclick="toggleWeekdayBtn(this)" class="cal-day-btn flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-white border border-slate-200 text-slate-600 transition">금</button>
-          <button type="button" data-day="6" onclick="toggleWeekdayBtn(this)" class="cal-day-btn flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-white border border-slate-200 text-blue-600 transition">토</button>
-          <button type="button" data-day="0" onclick="toggleWeekdayBtn(this)" class="cal-day-btn flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-white border border-slate-200 text-rose-500 transition">일</button>
-        </div>
-
-        <button type="button" onclick="addWeeklyScheduleRule()" class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold rounded-xl shadow-xs transition active:scale-98 flex items-center justify-center gap-1.5">
-          <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> 선택한 요일로 달력에 등록하기
-        </button>
-
-        <!-- 등록된 요일 반복 규칙 태그 목록 -->
-        <div id="activeWeeklyRulesBox" class="hidden pt-1.5 border-t border-emerald-200/70 space-y-1">
-          <div class="text-[10px] font-bold text-emerald-800">현재 등록된 요일별 루틴 (클릭 시 해제)</div>
-          <div id="activeWeeklyRulesList" class="flex flex-wrap gap-1"></div>
-        </div>
-      </div>
-
-      <!-- 월간 달력 네비게이션 & 요약 통계 -->
-      <div class="bg-slate-50/90 p-2.5 rounded-2xl border border-slate-200/80 space-y-2">
-        <div class="flex items-center justify-between">
-          <button type="button" onclick="changeCalendarMonth(-1)" class="p-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 active:scale-90 transition">
-            <i data-lucide="chevron-left" class="w-4 h-4"></i>
-          </button>
-          <div class="text-center">
-            <span id="calMonthTitle" class="text-sm font-black text-slate-800">2026년 12월</span>
-            <span id="calMonthStats" class="block text-[10px] font-bold text-emerald-600">이번 달 달성: 0 / 0회</span>
-          </div>
-          <button type="button" onclick="changeCalendarMonth(1)" class="p-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 active:scale-90 transition">
-            <i data-lucide="chevron-right" class="w-4 h-4"></i>
-          </button>
-        </div>
-
-        <!-- 요일 헤더 -->
-        <div class="grid grid-cols-7 text-center text-[10px] font-extrabold text-slate-400 pt-1">
-          <span class="text-rose-500">일</span>
-          <span>월</span>
-          <span>화</span>
-          <span>수</span>
-          <span>목</span>
-          <span>금</span>
-          <span class="text-blue-500">토</span>
-        </div>
-
-        <!-- 날짜 그리드 -->
-        <div id="calendarDaysGrid" class="grid grid-cols-7 gap-1"></div>
-      </div>
-
-      <!-- 선택한 날짜의 상세 운동 체크리스트 패널 -->
-      <div class="bg-white p-3 rounded-2xl border-2 border-slate-200/90 shadow-xs space-y-2">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-1.5">
-            <i data-lucide="check-square" class="w-4 h-4 text-emerald-600"></i>
-            <span id="selectedDateHeader" class="text-xs font-black text-slate-800">오늘 운동 목록</span>
-          </div>
-          <button type="button" onclick="addSingleDayExercise()" class="text-[11px] font-extrabold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-lg transition flex items-center gap-0.5">
-            <i data-lucide="plus" class="w-3 h-3"></i> 이날만 추가
-          </button>
-        </div>
-        <div class="flex gap-1.5 items-center">
-          <input type="text" id="singleDayCustomInput" placeholder="이날만 추가할 운동 입력..." class="flex-1 min-w-0 bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-semibold rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-400">
-        </div>
-
-        <div id="selectedDateExerciseList" class="space-y-1.5 max-h-44 overflow-y-auto pr-0.5">
-          <!-- 선택된 날짜의 운동 항목 & 체크박스 렌더링 -->
-        </div>
-      </div>
-
-    </div>
-
     <!-- ==================== 2. 타이머 실행 화면 (RUNNING VIEW) ==================== -->
     <div id="timerView" class="hidden p-4 sm:p-5 flex flex-col items-center justify-between min-h-[550px] bg-gradient-to-b from-white via-slate-50 to-slate-100">
       
-      <!-- 최상단 루틴 이름 표시 및 설정 복귀 버튼 -->
       <div class="w-full flex items-center justify-between pb-2 border-b border-slate-200/70">
         <div class="flex items-center gap-1.5 min-w-0">
           <i data-lucide="dumbbell" class="w-4 h-4 text-emerald-600 shrink-0"></i>
@@ -460,7 +351,6 @@
         </div>
       </div>
 
-      <!-- 누적 시간 및 세트/동작 정보 헤더 -->
       <div class="w-full space-y-1.5 mt-1.5">
         <div class="grid grid-cols-2 gap-2 text-center">
           <div class="bg-white/90 border border-slate-200 p-1.5 rounded-2xl shadow-xs">
@@ -483,7 +373,6 @@
         </div>
       </div>
 
-      <!-- 현재 진행 중인 운동 명칭 카드 -->
       <div class="w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 rounded-2xl p-2.5 sm:p-3 shadow-md shadow-emerald-500/20 text-center flex flex-col items-center justify-center gap-0.5 mt-1.5 border border-emerald-400/60 text-white">
         <div class="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-emerald-100">
           <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
@@ -494,7 +383,6 @@
         </div>
       </div>
 
-      <!-- 현재 동작 GIF 영상 & 원형 타이머 2열 배치 그리드 -->
       <div id="exerciseAndTimerGrid" class="w-full grid grid-cols-2 gap-2 sm:gap-3 items-center my-1.5">
         <div id="guidePlayerContainer" class="w-full h-44 sm:h-52 bg-slate-900 rounded-2xl overflow-hidden shadow-md border border-slate-700/60 flex flex-col items-center justify-center relative">
           <div class="absolute top-1.5 left-1.5 z-10 px-2 py-0.5 rounded-md bg-emerald-500/90 text-white text-[9px] font-black tracking-wider flex items-center gap-1 backdrop-blur-xs">
@@ -529,7 +417,6 @@
         </div>
       </div>
 
-      <!-- 다음 동작 안내 박스 -->
       <div id="nextBox" class="w-full bg-slate-100/95 rounded-2xl p-2.5 sm:p-3 shadow-xs text-slate-600 flex items-center justify-between gap-3 border border-slate-200/80 my-1">
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-slate-500 mb-0.5">
@@ -552,7 +439,6 @@
         </div>
       </div>
 
-      <!-- 완료 복귀 버튼 박스 -->
       <div id="finishActionBox" class="hidden w-full mt-2">
         <button type="button" onclick="stopWorkout()" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm rounded-2xl shadow-md transition active:scale-98 flex items-center justify-center gap-2">
           <i data-lucide="arrow-left" class="w-4 h-4"></i>
@@ -560,7 +446,6 @@
         </button>
       </div>
 
-      <!-- 제어 버튼 (일시정지, 건너뛰기, 종료) -->
       <div class="w-full grid grid-cols-3 gap-2 mt-2">
         <button type="button" id="pauseBtn" onclick="togglePause()" class="py-3 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm rounded-2xl shadow-xs transition active:scale-95 flex items-center justify-center gap-1.5">
           <i id="pauseIcon" data-lucide="pause" class="w-4 h-4"></i>
@@ -578,6 +463,100 @@
 
     </div>
 
+    <!-- ==================== 3. 매일 운동 관리 달력 화면 (CALENDAR VIEW) ==================== -->
+    <div id="calendarView" class="hidden p-4 sm:p-5 space-y-3 bg-white">
+      
+      <!-- 달력 상단 헤더 -->
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-white shadow-sm">
+            <i data-lucide="calendar-check" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h2 class="text-base font-black text-slate-800 tracking-tight">매일 운동 관리 달력</h2>
+            <p class="text-[10px] text-slate-400 font-medium">주간 운동 시간표 & 완료 체크</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeCalendarView()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition active:scale-95 flex items-center gap-1">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>타이머로</span>
+        </button>
+      </div>
+
+      <!-- 요일별 주간 운동 스케줄 등록기 -->
+      <div class="bg-slate-50/90 p-2.5 rounded-2xl border border-slate-200/80 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold text-slate-700 flex items-center gap-1">
+            <i data-lucide="calendar-plus" class="w-3.5 h-3.5 text-emerald-600"></i> 주간 요일별 운동 등록
+          </span>
+          <button type="button" onclick="resetDefaultWeeklySchedule()" class="text-[10px] font-bold text-slate-500 hover:text-emerald-700 underline">
+            기본 시간표 복원
+          </button>
+        </div>
+
+        <div class="flex gap-1.5">
+          <input type="text" id="calCustomWorkoutInput" placeholder="운동 입력 (예: 아침 기상전 스트레칭, 수영)" class="flex-1 min-w-0 bg-white border border-slate-200 text-slate-700 text-xs font-bold rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+        </div>
+
+        <div class="flex items-center justify-between gap-1">
+          <button type="button" data-dow="1" onclick="toggleDaySelector(1)" class="dow-btn flex-1 py-1.5 rounded-xl text-xs font-black bg-white border border-slate-200 text-slate-600 transition">월</button>
+          <button type="button" data-dow="2" onclick="toggleDaySelector(2)" class="dow-btn flex-1 py-1.5 rounded-xl text-xs font-black bg-white border border-slate-200 text-slate-600 transition">화</button>
+          <button type="button" data-dow="3" onclick="toggleDaySelector(3)" class="dow-btn flex-1 py-1.5 rounded-xl text-xs font-black bg-white border border-slate-200 text-slate-600 transition">수</button>
+          <button type="button" data-dow="4" onclick="toggleDaySelector(4)" class="dow-btn flex-1 py-1.5 rounded-xl text-xs font-black bg-white border border-slate-200 text-slate-600 transition">목</button>
+          <button type="button" data-dow="5" onclick="toggleDaySelector(5)" class="dow-btn flex-1 py-1.5 rounded-xl text-xs font-black bg-white border border-slate-200 text-slate-600 transition">금</button>
+          <button type="button" data-dow="6" onclick="toggleDaySelector(6)" class="dow-btn flex-1 py-1.5 rounded-xl text-xs font-black bg-white border border-slate-200 text-blue-600 transition">토</button>
+          <button type="button" data-dow="0" onclick="toggleDaySelector(0)" class="dow-btn flex-1 py-1.5 rounded-xl text-xs font-black bg-white border border-slate-200 text-rose-500 transition">일</button>
+        </div>
+
+        <button type="button" onclick="assignWorkoutToDays()" class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold rounded-xl shadow-xs transition active:scale-98 flex items-center justify-center gap-1.5">
+          <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+          <span>선택한 요일로 달력에 등록하기</span>
+        </button>
+      </div>
+
+      <!-- 월간 캘린더 네비게이션 -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-2.5 shadow-xs space-y-2">
+        <div class="flex items-center justify-between px-1">
+          <button type="button" onclick="changeCalendarMonth(-1)" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-600 transition">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <div class="flex items-center gap-2">
+            <span id="calMonthTitle" class="text-sm font-black text-slate-800">2026년 12월</span>
+            <button type="button" onclick="jumpToToday()" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600">오늘</button>
+          </div>
+          <button type="button" onclick="changeCalendarMonth(1)" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-600 transition">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-7 text-center text-[10px] font-black text-slate-400 pb-1 border-b border-slate-100">
+          <span class="text-rose-500">일</span>
+          <span>월</span>
+          <span>화</span>
+          <span>수</span>
+          <span>목</span>
+          <span>금</span>
+          <span class="text-blue-500">토</span>
+        </div>
+
+        <div id="calDaysGrid" class="grid grid-cols-7 gap-1 text-center"></div>
+      </div>
+
+      <!-- 선택된 날짜 상세 운동 체크리스트 -->
+      <div class="bg-gradient-to-br from-slate-50 to-emerald-50/40 rounded-2xl border border-slate-200/80 p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <i data-lucide="check-square" class="w-4 h-4 text-emerald-600"></i>
+            <span id="calSelectedDateLabel" class="text-xs font-black text-slate-800">선택된 날짜</span>
+          </div>
+          <span id="calDayProgressBadge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0 / 0 완료</span>
+        </div>
+
+        <div id="calDayWorkoutList" class="space-y-1.5 max-h-48 overflow-y-auto pr-0.5"></div>
+      </div>
+
+    </div>
+
   </div>
 
   <!-- 토스트 알림 메시지 팝업 -->
@@ -591,7 +570,6 @@
     let timerInterval = null;
     let cadenceInterval = null;
     let audioCtx = null;
-    let noiseBuffer = null;
     let wakeLock = null;
     let isPaused = false;
     let lastFocusedIndex = 0;
@@ -609,7 +587,10 @@
     let targetCadenceSPM = 180;
     let cadenceBeatCount = 0;
     let isCadenceActive = false;
+
+    // 남성 음성 캐시
     let cachedMaleVoice = null;
+    let cachedKoMaleVoice = null;
 
     let totalExercises = 5;
     let defaultWorkTime = 30;
@@ -633,7 +614,7 @@
     const CIRCLE_RADIUS = 102;
     const CIRCLE_CIRCUMFERENCE = 2 * Math.PI * CIRCLE_RADIUS;
 
-    // 8대 표준 루틴 정의
+    // 9대 표준 루틴 정의
     const WORKOUT_PRESETS = {
       running: {
         name: '인터벌 러닝 (30분)',
@@ -655,6 +636,22 @@
           { name: '걷기 (6 km)', time: 120 },
           { name: '뛰기 (12 km)', time: 120 },
           { name: '걷기 (6 km) 쿨다운', time: 180 }
+        ]
+      },
+      dumbell: {
+        name: 'Dumbell 전신 운동',
+        workTime: 20,
+        restTime: 10,
+        sets: 3,
+        setRestTime: 60,
+        exercises: [
+          { name: 'Squat + Front Raise', time: 20 },
+          { name: 'Squat + Shoulder Press', time: 20 },
+          { name: 'Rumanian Dead Lift + Bentover Row', time: 20 },
+          { name: 'Reverse Lunge + Lateral Raise', time: 20 },
+          { name: 'Sumo Squat + Bicep Curl', time: 20 },
+          { name: 'Goblet Squat Pause', time: 20 },
+          { name: 'Dumbell Swings', time: 20 }
         ]
       },
       lunch: {
@@ -788,26 +785,24 @@
           { name: '무릎을 옆구리로(Plank Side Knee Crunches)', time: 30 },
           { name: '다리를 팔 사이로(Side Kick Through)', time: 30 }
         ]
-      },
-      dumbbell: {
-        name: 'Dumbell 전신 운동',
-        workTime: 20,
-        restTime: 10,
-        sets: 3,
-        setRestTime: 60,
-        exercises: [
-          { name: 'Squat + Front Raise', time: 20 },
-          { name: 'Squat + Shoulder Press', time: 20 },
-          { name: 'Rumanian Dead Lift + Bentover Row', time: 20 },
-          { name: 'Reverse Lunge + Lateral Raise', time: 20 },
-          { name: 'Sumo Squat + Bicep Curl', time: 20 },
-          { name: 'Goblet Squat Pause', time: 20 },
-          { name: 'Dumbell Swings', time: 20 }
-        ]
       }
     };
 
     const DEFAULT_PRESET_NAMES = Object.values(WORKOUT_PRESETS).map(p => p.name);
+
+    // 브라우저 음성 목록 비동기 캐싱
+    function initMaleVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      if (voices && voices.length > 0) {
+        cachedMaleVoice = getPreferredMaleVoice(voices, false);
+        cachedKoMaleVoice = getPreferredMaleVoice(voices, true);
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = initMaleVoices;
+    }
 
     window.addEventListener('DOMContentLoaded', () => {
       const setupView = document.getElementById('setupView');
@@ -817,16 +812,13 @@
       if (timerView) timerView.classList.add('hidden');
       if (calendarView) calendarView.classList.add('hidden');
 
+      initMaleVoices();
       cleanAndSyncRoutines();
       loadSavedSettings();
       updateRoutineSelect();
       updateDurationSummaries();
       initAudioDB();
-      initCalendarData();
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.getVoices();
-        window.speechSynthesis.onvoiceschanged = () => { cachedMaleVoice = null; };
-      }
+      initCalendarModule();
       lucide.createIcons();
     });
 
@@ -1016,6 +1008,7 @@
       updateDurationSummaries();
     }
 
+    // ================== 케이던스 SPM 조절 로직 ==================
     function setCadence(val, shouldSave = true) {
       let spm = parseInt(val) || 180;
       if (spm < 160) spm = 160;
@@ -1027,7 +1020,7 @@
       const badge = document.getElementById('cadenceBadge');
 
       if (slider) slider.value = spm;
-      if (display) display.textContent = `${spm} SPM`;
+      if (display) display.textContent = `${spm}`;
       if (badge) badge.textContent = `⚡ ${spm} SPM`;
 
       if (shouldSave) saveSettings();
@@ -1352,6 +1345,7 @@
       return audioCtx;
     }
 
+    // ================== 내 타바타 음악 (MP3) 인앱 영구 저장소 ==================
     const DB_NAME = 'TabataAudioDB';
     const DB_STORE = 'audio_files';
     const DB_MEDIA_STORE = 'routine_media_files';
@@ -1526,7 +1520,6 @@
     }
 
     function duckMusic(factor = 1.0) {
-      // 안내 멘트 중에도 배경음악 볼륨을 줄이지 않고 일정하게 유지
       if (!bgAudio) return;
       isDucking = false;
       bgAudio.volume = targetBgVolume;
@@ -1567,39 +1560,50 @@
       } catch (e) {}
     }
 
-    function speak(text, lang = 'en-US') {
+    // ================== 남성 코치 음성 선택 및 TTS 엔진 ==================
+    function getPreferredMaleVoice(voices, isKorean = false) {
+      if (!voices || voices.length === 0) return null;
+      if (isKorean) {
+        const koVoices = voices.filter(v => v.lang.toLowerCase().includes('ko'));
+        const koMaleKeywords = ['injoon', 'hyunsu', 'male', '남성', 'man', 'joon', 'minsu'];
+        return koVoices.find(v => koMaleKeywords.some(k => v.name.toLowerCase().includes(k))) || koVoices[0] || null;
+      } else {
+        const enVoices = voices.filter(v => v.lang.toLowerCase().startsWith('en'));
+        const enMaleKeywords = ['david', 'daniel', 'mark', 'guy', 'james', 'alex', 'male', 'uk english male', 'us english male', 'george', 'ryan'];
+        return enVoices.find(v => enMaleKeywords.some(k => v.name.toLowerCase().includes(k))) || enVoices[0] || null;
+      }
+    }
+
+    function containsKorean(str) {
+      return /[ㄱ-ㅎ|ㅏ-ㅣ|가-힣]/.test(str || '');
+    }
+
+    function speak(text, lang = 'en-US', rate = 1.08) {
       if (!document.getElementById('voiceGuide')?.checked) return;
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
 
-      const voices = window.speechSynthesis.getVoices();
       const utterance = new SpeechSynthesisUtterance(text);
+      const voices = window.speechSynthesis.getVoices();
+      const isKo = lang.startsWith('ko');
 
-      // 힘찬 남성 목소리(Male Voice) 우선 탐색
-      if (lang.startsWith('en')) {
+      if (!isKo) {
         if (!cachedMaleVoice && voices.length > 0) {
-          const preferredMaleNames = [
-            'David', 'Daniel', 'Mark', 'Guy', 'Christopher', 'Eric', 'Andrew',
-            'Matthew', 'Alex', 'Google UK English Male', 'Google US English', 'Male'
-          ];
-          cachedMaleVoice =
-            voices.find(v => v.lang.startsWith('en') && preferredMaleNames.some(name => v.name.includes(name) && !v.name.includes('Female'))) ||
-            voices.find(v => v.lang.startsWith('en') && !v.name.toLowerCase().includes('female') && !v.name.includes('Zira') && !v.name.includes('Samantha') && !v.name.includes('Victoria')) ||
-            voices.find(v => v.lang.startsWith('en'));
+          cachedMaleVoice = getPreferredMaleVoice(voices, false);
         }
-        if (cachedMaleVoice) {
-          utterance.voice = cachedMaleVoice;
-        }
+        if (cachedMaleVoice) utterance.voice = cachedMaleVoice;
         utterance.lang = 'en-US';
       } else {
-        const koMale = voices.find(v => v.lang.startsWith('ko') && (v.name.includes('Male') || v.name.includes('InJoon') || v.name.includes('Hyunsu')));
-        if (koMale) utterance.voice = koMale;
+        if (!cachedKoMaleVoice && voices.length > 0) {
+          cachedKoMaleVoice = getPreferredMaleVoice(voices, true);
+        }
+        if (cachedKoMaleVoice) utterance.voice = cachedKoMaleVoice;
         utterance.lang = 'ko-KR';
       }
 
-      // 힘차고 묵직한 코치 톤 설정 (낮은 피치 + 활기찬 속도)
-      utterance.pitch = 0.82;
-      utterance.rate = 1.08;
+      // 묵직하고 힘찬 남성 코치 톤
+      utterance.pitch = 0.78;
+      utterance.rate = rate;
       utterance.volume = 1.0;
 
       window.speechSynthesis.speak(utterance);
@@ -1616,50 +1620,31 @@
         if (!seg.text) return;
         const utterance = new SpeechSynthesisUtterance(seg.text);
         const lang = seg.lang || 'en-US';
+        const isKo = lang.startsWith('ko');
 
-        if (lang.startsWith('en')) {
+        if (!isKo) {
           if (!cachedMaleVoice && voices.length > 0) {
-            const preferredMaleNames = [
-              'David', 'Daniel', 'Mark', 'Guy', 'Christopher', 'Eric', 'Andrew',
-              'Matthew', 'Alex', 'Google UK English Male', 'Google US English', 'Male'
-            ];
-            cachedMaleVoice =
-              voices.find(v => v.lang.startsWith('en') && preferredMaleNames.some(name => v.name.includes(name) && !v.name.includes('Female'))) ||
-              voices.find(v => v.lang.startsWith('en') && !v.name.toLowerCase().includes('female') && !v.name.includes('Zira') && !v.name.includes('Samantha') && !v.name.includes('Victoria')) ||
-              voices.find(v => v.lang.startsWith('en'));
+            cachedMaleVoice = getPreferredMaleVoice(voices, false);
           }
           if (cachedMaleVoice) utterance.voice = cachedMaleVoice;
           utterance.lang = 'en-US';
         } else {
-          const koMale = voices.find(v => v.lang.startsWith('ko') && (v.name.includes('Male') || v.name.includes('InJoon') || v.name.includes('Hyunsu')));
-          if (koMale) utterance.voice = koMale;
+          if (!cachedKoMaleVoice && voices.length > 0) {
+            cachedKoMaleVoice = getPreferredMaleVoice(voices, true);
+          }
+          if (cachedKoMaleVoice) utterance.voice = cachedKoMaleVoice;
           utterance.lang = 'ko-KR';
         }
 
-        utterance.pitch = 0.82;
+        utterance.pitch = 0.78;
         utterance.rate = seg.rate || 1.08;
         utterance.volume = 1.0;
         window.speechSynthesis.speak(utterance);
       });
     }
 
-    function hasKorean(str) {
-      return /[ㄱ-ㅎ|ㅏ-ㅣ|가-힣]/.test(str || '');
-    }
-
-    function announceExerciseReadyGo(exName, extraTip = '') {
-      const segments = [
-        { text: exName, lang: hasKorean(exName) ? 'ko-KR' : 'en-US', rate: 1.05 },
-        { text: 'Are you ready? Three, two, one, Go!!', lang: 'en-US', rate: 1.12 }
-      ];
-      if (extraTip) {
-        segments.push({ text: extraTip, lang: 'en-US', rate: 1.08 });
-      }
-      speakSequence(segments);
-    }
-
+    // ================== 심장박동 사운드 엔진 ==================
     function playHeartbeat(time = 0) {
-      // 심장소리 체크박스가 꺼져있거나, 현재 케이던스가 활성화된 러닝(뛰기) 구간이면 완전 무음 처리
       if (!document.getElementById('beatSound')?.checked || isCadenceActive) return;
 
       try {
@@ -1667,7 +1652,6 @@
         if (!ctx) return;
         const t = time || ctx.currentTime;
         
-        // 1st Pulse: "두"
         const osc1 = ctx.createOscillator();
         const gain1 = ctx.createGain();
         osc1.type = 'sine';
@@ -1680,7 +1664,6 @@
         osc1.start(t);
         osc1.stop(t + 0.12);
 
-        // 2nd Pulse: "근"
         const t2 = t + 0.18;
         const osc2 = ctx.createOscillator();
         const gain2 = ctx.createGain();
@@ -1696,6 +1679,7 @@
       } catch (e) {}
     }
 
+    // ================== 케이던스 (160~200 SPM) 메트로놈 엔진 ==================
     function playCadenceClick(isAccent = false) {
       try {
         const ctx = getAudioContext();
@@ -1704,7 +1688,6 @@
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
 
-        // 4비트마다 하이 피치 우드블록 악센트
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(isAccent ? 1200 : 800, t);
         osc.frequency.exponentialRampToValueAtTime(100, t + 0.04);
@@ -1724,7 +1707,6 @@
       isCadenceActive = true;
       cadenceBeatCount = 0;
 
-      // targetCadenceSPM (160~200)에 따른 주기(ms) 실시간 계산
       const intervalMs = (60 / targetCadenceSPM) * 1000;
       
       const badge = document.getElementById('cadenceBadge');
@@ -1752,17 +1734,12 @@
       if (badge) badge.classList.add('hidden');
     }
 
+    // 인터벌 러닝 루틴의 뛰기 구간에서만 케이던스 및 러닝 표시 허용
     function isRunningExercise(name) {
       if (!name) return false;
-      // 인터벌 러닝 루틴을 실행 중일 때만 뛰기 구간에 케이던스 및 러닝 배지 활성화
-      // (코어 운동의 Mountain Climbers, Knee Crunches 등에 포함된 'run' 문자열 오인식 방지)
-      const isIntervalRunningRoutine = activeRoutineTitle && (
-        activeRoutineTitle.includes('인터벌 러닝') || 
-        activeRoutineTitle.includes('인터벌러닝')
-      );
-      if (!isIntervalRunningRoutine) return false;
-
-      return name.includes('뛰기') || name.includes('러닝') || name.includes('달리기');
+      const isIntervalRoutine = activeRoutineTitle && (activeRoutineTitle.includes('인터벌') || activeRoutineTitle.includes('러닝'));
+      if (!isIntervalRoutine) return false;
+      return name.includes('뛰기');
     }
 
     async function requestWakeLock() {
@@ -1828,14 +1805,15 @@
       if (nxtImg) nxtImg.dataset.activeMedia = '';
 
       updateTimerDisplay();
-      startBgMusic();
       stopCadenceMetronome();
+
+      // 운동 준비 단계부터 배경음악 즉시 시작
+      startBgMusic();
 
       const firstExerciseName = getExName(0);
       speakSequence([
-        { text: 'Get ready!', lang: 'en-US', rate: 1.08 },
-        { text: firstExerciseName, lang: hasKorean(firstExerciseName) ? 'ko-KR' : 'en-US', rate: 1.05 },
-        { text: 'Are you ready?', lang: 'en-US', rate: 1.08 }
+        { text: 'Get ready!', lang: 'en-US', rate: 1.05 },
+        { text: firstExerciseName, lang: containsKorean(firstExerciseName) ? 'ko-KR' : 'en-US', rate: 1.05 }
       ]);
 
       clearInterval(timerInterval);
@@ -1847,46 +1825,39 @@
 
       totalElapsedSeconds++;
 
-      if (bgAudio && bgAudio.paused && userBgMusicUrl && currentPhase !== 'FINISHED') {
+      if (bgAudio && bgAudio.paused && userBgMusicUrl) {
         startBgMusic();
       }
 
       if (currentPhase === 'WORK') {
         totalWorkoutSeconds++;
 
-        // 러닝(뛰기) 구간이 아니어서 케이던스가 꺼져있을 때만 심장박동음 재생
         if (!isCadenceActive) {
           playHeartbeat();
         }
 
-        if (timeLeft === 3) {
-          playBeep(500, 0.14);
-          // 마지막 운동이 아니면 휴식 카운트다운 멘트 ("Three, two, one, Rest")
-          const isLastExerciseOfAll = (currentEx === totalExercises && currentSet === totalSets);
-          if (!isLastExerciseOfAll && (restTime > 0 || (currentEx === totalExercises && setRestTime > 0))) {
-            speak('Three, two, one, Rest!', 'en-US');
-          } else {
-            speak('Three, two, one!', 'en-US');
-          }
-        } else if (timeLeft === 2 || timeLeft === 1) {
+        if (timeLeft <= 3 && timeLeft > 0) {
           playBeep(480 + (3 - timeLeft) * 90, 0.14);
         }
       } 
       else if (currentPhase === 'REST' || currentPhase === 'SET_REST' || currentPhase === 'READY') {
         playHeartbeat();
 
-        // 휴식 또는 준비 종료 3초 전: "다음 운동명칭, Are you ready? Three, two, one, Go!!"
-        if (timeLeft === 3) {
-          playBeep(520, 0.12);
-          const upcomingIndex = (currentPhase === 'READY' || currentPhase === 'SET_REST') ? 0 : (currentEx - 1);
-          const upcomingExName = getExName(upcomingIndex);
-          announceExerciseReadyGo(upcomingExName);
-        } else if (timeLeft === 2 || timeLeft === 1) {
+        if (timeLeft <= 3 && timeLeft > 0) {
           playBeep(440 + (4 - timeLeft) * 80, 0.12);
         }
       }
 
       timeLeft--;
+
+      // 3초 전: "Three", 2초 전: "Two", 1초 전: "One" 정밀 카운트다운 음성
+      if (timeLeft === 3) {
+        speak('Three', 'en-US', 1.15);
+      } else if (timeLeft === 2) {
+        speak('Two', 'en-US', 1.15);
+      } else if (timeLeft === 1) {
+        speak('One', 'en-US', 1.15);
+      }
 
       if (timeLeft < 0) {
         handlePhaseTransition();
@@ -1905,6 +1876,12 @@
         
         const firstEx = getExName(0);
         playBeep(880, 0.3);
+
+        // 운동 시작 정각: "[운동명], Go!!"
+        speakSequence([
+          { text: firstEx, lang: containsKorean(firstEx) ? 'ko-KR' : 'en-US', rate: 1.08 },
+          { text: 'Go!!', lang: 'en-US', rate: 1.18 }
+        ]);
 
         if (isRunningExercise(firstEx)) {
           startCadenceMetronome();
@@ -1929,22 +1906,29 @@
               phaseTotalTime = setRestTime;
               stopCadenceMetronome();
               playBeep(550, 0.3);
-              if (setRestTime <= 3) {
-                announceExerciseReadyGo(nextFirstEx);
-              }
+
+              // 휴식 시작 정각: "Rest!" + 다음 동작명 안내
+              speakSequence([
+                { text: 'Rest!', lang: 'en-US', rate: 1.12 },
+                { text: nextFirstEx, lang: containsKorean(nextFirstEx) ? 'ko-KR' : 'en-US', rate: 1.05 }
+              ]);
             } else {
               currentPhase = 'WORK';
               const targetTime = exercises[0]?.time || defaultWorkTime;
               timeLeft = targetTime;
               phaseTotalTime = targetTime;
               playBeep(880, 0.3);
-              
+
+              speakSequence([
+                { text: nextFirstEx, lang: containsKorean(nextFirstEx) ? 'ko-KR' : 'en-US', rate: 1.08 },
+                { text: 'Go!!', lang: 'en-US', rate: 1.18 }
+              ]);
+
               if (isRunningExercise(nextFirstEx)) {
                 startCadenceMetronome();
               } else {
                 stopCadenceMetronome();
               }
-              announceExerciseReadyGo(nextFirstEx);
               startBgMusic();
             }
           }
@@ -1957,9 +1941,12 @@
             phaseTotalTime = restTime;
             stopCadenceMetronome();
             playBeep(520, 0.25);
-            if (restTime <= 3) {
-              announceExerciseReadyGo(nextExName);
-            }
+
+            // 휴식 시작 정각: "Rest!" + 다음 동작명 안내
+            speakSequence([
+              { text: 'Rest!', lang: 'en-US', rate: 1.12 },
+              { text: nextExName, lang: containsKorean(nextExName) ? 'ko-KR' : 'en-US', rate: 1.05 }
+            ]);
           } else {
             currentPhase = 'WORK';
             const targetTime = exercises[currentEx - 1]?.time || defaultWorkTime;
@@ -1967,12 +1954,16 @@
             phaseTotalTime = targetTime;
             playBeep(880, 0.3);
 
+            speakSequence([
+              { text: nextExName, lang: containsKorean(nextExName) ? 'ko-KR' : 'en-US', rate: 1.08 },
+              { text: 'Go!!', lang: 'en-US', rate: 1.18 }
+            ]);
+
             if (isRunningExercise(nextExName)) {
               startCadenceMetronome();
             } else {
               stopCadenceMetronome();
             }
-            announceExerciseReadyGo(nextExName);
             startBgMusic();
           }
         }
@@ -1985,6 +1976,12 @@
         phaseTotalTime = targetTime;
         playBeep(880, 0.3);
 
+        // 운동 시작 정각: "[운동명], Go!!"
+        speakSequence([
+          { text: exName, lang: containsKorean(exName) ? 'ko-KR' : 'en-US', rate: 1.08 },
+          { text: 'Go!!', lang: 'en-US', rate: 1.18 }
+        ]);
+
         if (isRunningExercise(exName)) {
           startCadenceMetronome();
         } else {
@@ -1993,6 +1990,8 @@
 
         startBgMusic();
       }
+
+      updateTimerDisplay();
     }
 
     async function updateGuideMedia(currentExIndex, nextExIndex) {
@@ -2099,7 +2098,9 @@
         circle.setAttribute('stroke', '#f59e0b');
         updateGuideMedia(0, 0);
       } else if (currentPhase === 'WORK') {
-        exName.textContent = getExName(currentEx - 1);
+        const curExTitle = getExName(currentEx - 1);
+        const isRun = isRunningExercise(curExTitle);
+        exName.textContent = curExTitle;
         exInfo.textContent = `동작 ${currentEx} / ${totalExercises}`;
 
         if (timeLeft <= 3) {
@@ -2107,8 +2108,8 @@
           badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-extrabold tracking-wider uppercase bg-rose-500 text-white mb-0.5 shadow-md';
           circleContainer.classList.add('pulse-urgent');
         } else {
-          badge.textContent = isRunningExercise(getExName(currentEx - 1)) ? '러닝 중 🏃' : '운동 중 🔥';
-          badge.className = isRunningExercise(getExName(currentEx - 1)) 
+          badge.textContent = isRun ? '러닝 중 🏃' : '운동 중 🔥';
+          badge.className = isRun 
             ? 'px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-extrabold tracking-wider uppercase bg-cyan-100 text-cyan-800 mb-0.5 border border-cyan-200'
             : 'px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-extrabold tracking-wider uppercase bg-rose-100 text-rose-700 mb-0.5';
           circleContainer.classList.add('pulse-rhythm');
@@ -2124,7 +2125,7 @@
         } else {
           nextName.textContent = '마지막 동작입니다!';
         }
-        circle.setAttribute('stroke', isRunningExercise(getExName(currentEx - 1)) ? '#06b6d4' : '#ef4444');
+        circle.setAttribute('stroke', isRun ? '#06b6d4' : '#ef4444');
         updateGuideMedia(currentEx - 1, nextIndex);
       } else if (currentPhase === 'REST') {
         badge.textContent = '휴식 ☕ (다음 준비)';
@@ -2165,7 +2166,6 @@
       pauseBgMusic();
       stopCadenceMetronome();
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      duckMusic(false);
       
       if (currentPhase === 'READY') {
         currentPhase = 'WORK';
@@ -2195,10 +2195,7 @@
       updateTimerDisplay();
 
       playBeep(650, 0.2);
-      speakSequence([
-        { text: currentName, lang: hasKorean(currentName) ? 'ko-KR' : 'en-US', rate: 1.05 },
-        { text: 'Are you ready?', lang: 'en-US', rate: 1.08 }
-      ]);
+      speak(currentName, containsKorean(currentName) ? 'ko-KR' : 'en-US', 1.05);
     }
 
     function finishWorkout() {
@@ -2207,6 +2204,9 @@
       stopCadenceMetronome();
       releaseWakeLock();
       currentPhase = 'FINISHED';
+
+      // 오늘 날짜 운동 달력 자동 완료 체크
+      markWorkoutCompletedInCalendar(activeRoutineTitle);
 
       const badge = document.getElementById('stateBadge');
       const timeText = document.getElementById('displayTime');
@@ -2230,9 +2230,10 @@
       if (finishBox) finishBox.classList.remove('hidden');
 
       playBeep(880, 0.5);
-      speak('Workout complete! Great job!', 'en-US');
-      showToast('🎉 모든 운동을 완료했습니다! 수고하셨습니다.');
-      markWorkoutCompletedOnCalendar(activeRoutineTitle);
+      speakSequence([
+        { text: 'Workout complete! Great job!', lang: 'en-US', rate: 1.05 }
+      ]);
+      showToast('🎉 모든 운동을 완료했습니다! 달력에도 기록되었습니다.');
       lucide.createIcons();
     }
 
@@ -2254,7 +2255,6 @@
       stopBgMusic();
       stopCadenceMetronome();
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      duckMusic(false);
       releaseWakeLock();
 
       const finishBox = document.getElementById('finishActionBox');
@@ -2268,30 +2268,29 @@
       document.getElementById('timerView').classList.add('hidden');
       document.getElementById('setupView').classList.remove('hidden');
       updateDurationSummaries();
-      updateTodayPendingBadge();
+      updateCalendarTodayBadge();
       lucide.createIcons();
     }
 
     // ==================== 매일 운동 관리 달력 (CALENDAR LOGIC) ====================
-    const CAL_RULES_KEY = 'workout_weekly_rules_v5';
-    const CAL_LOGS_KEY = 'workout_daily_logs_v5';
-    const CAL_INIT_FLAG_KEY = 'workout_weekly_initialized_v5';
-    const WEEKDAY_LABELS = ['일', '월', '화', '수', '목', '금', '토'];
+    const CAL_SCHEDULE_KEY = 'workout_weekly_schedule_v5';
+    const CAL_LOGS_KEY = 'workout_calendar_logs_v5';
 
-    // 사용자 지정 주간 운동 스케줄 (월~토)
-    const DEFAULT_WEEKLY_SCHEDULE = [
-      { id: 'rule_morning_stretch', routineName: '아침 기상전 스트레칭, 수영', days: [1, 2, 3, 4, 5, 6] },
-      { id: 'rule_lunch_stretch', routineName: '점심 의자 스트레칭, 걷기', days: [1, 2, 3, 4, 5, 6] },
-      { id: 'rule_evening_lower', routineName: '저녁 근력운동(하체)', days: [1, 4] },
-      { id: 'rule_evening_shoulder', routineName: '저녁 근력운동(어깨)', days: [2] },
-      { id: 'rule_evening_back', routineName: '저녁 근력운동(등)', days: [3] },
-      { id: 'rule_evening_chest', routineName: '저녁 근력운동(가슴)', days: [5] },
-      { id: 'rule_evening_arm', routineName: '저녁 근력운동(팔)', days: [6] }
-    ];
+    // 월(1)~토(6) 기본 주간 운동 시간표
+    const DEFAULT_WEEKLY_SCHEDULE = {
+      0: [],
+      1: ['아침 기상전 스트레칭, 수영', '점심 의자 스트레칭, 걷기', '저녁 근력운동(하체)'],
+      2: ['아침 기상전 스트레칭, 수영', '점심 의자 스트레칭, 걷기', '저녁 근력운동(어깨)'],
+      3: ['아침 기상전 스트레칭, 수영', '점심 의자 스트레칭, 걷기', '저녁 근력운동(등)'],
+      4: ['아침 기상전 스트레칭, 수영', '점심 의자 스트레칭, 걷기', '저녁 근력운동(하체)'],
+      5: ['아침 기상전 스트레칭, 수영', '점심 의자 스트레칭, 걷기', '저녁 근력운동(가슴)'],
+      6: ['아침 기상전 스트레칭, 수영', '점심 의자 스트레칭, 걷기', '저녁 근력운동(팔)']
+    };
 
     let calCurrentYear = new Date().getFullYear();
-    let calCurrentMonth = new Date().getMonth(); // 0 ~ 11
+    let calCurrentMonth = new Date().getMonth();
     let calSelectedDateStr = getLocalDateStr(new Date());
+    let selectedDows = new Set();
 
     function getLocalDateStr(dateObj) {
       const y = dateObj.getFullYear();
@@ -2300,19 +2299,29 @@
       return `${y}-${m}-${d}`;
     }
 
-    function getWeeklyRules() {
+    function parseDateStr(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function getWeeklySchedule() {
       try {
-        return JSON.parse(localStorage.getItem(CAL_RULES_KEY) || '[]');
+        const raw = localStorage.getItem(CAL_SCHEDULE_KEY);
+        if (!raw) {
+          localStorage.setItem(CAL_SCHEDULE_KEY, JSON.stringify(DEFAULT_WEEKLY_SCHEDULE));
+          return JSON.parse(JSON.stringify(DEFAULT_WEEKLY_SCHEDULE));
+        }
+        return JSON.parse(raw);
       } catch {
-        return [];
+        return JSON.parse(JSON.stringify(DEFAULT_WEEKLY_SCHEDULE));
       }
     }
 
-    function saveWeeklyRules(rules) {
-      localStorage.setItem(CAL_RULES_KEY, JSON.stringify(rules));
+    function saveWeeklySchedule(schedule) {
+      localStorage.setItem(CAL_SCHEDULE_KEY, JSON.stringify(schedule));
     }
 
-    function getDailyLogs() {
+    function getCalendarLogs() {
       try {
         return JSON.parse(localStorage.getItem(CAL_LOGS_KEY) || '{}');
       } catch {
@@ -2320,186 +2329,163 @@
       }
     }
 
-    function saveDailyLogs(logs) {
+    function saveCalendarLogs(logs) {
       localStorage.setItem(CAL_LOGS_KEY, JSON.stringify(logs));
     }
 
-    function initCalendarData() {
-      // 최초 실행 시 지정된 주간 운동 스케줄(아침 수영, 점심 걷기, 요일별 저녁 웨이트) 자동 세팅
-      if (!localStorage.getItem(CAL_INIT_FLAG_KEY)) {
-        saveWeeklyRules(JSON.parse(JSON.stringify(DEFAULT_WEEKLY_SCHEDULE)));
-        localStorage.setItem(CAL_INIT_FLAG_KEY, 'true');
-      }
-      updateTodayPendingBadge();
-    }
-
-    function resetDefaultWeeklySchedule() {
-      saveWeeklyRules(JSON.parse(JSON.stringify(DEFAULT_WEEKLY_SCHEDULE)));
-      localStorage.setItem(CAL_INIT_FLAG_KEY, 'true');
-      renderWeeklyRulesList();
-      renderCalendarGrid();
-      renderSelectedDatePanel();
-      updateTodayPendingBadge();
-      showToast('아침/점심 스트레칭·유산소 및 요일별 저녁 근력운동 시간표로 복원되었습니다.');
+    function initCalendarModule() {
+      getWeeklySchedule();
+      updateCalendarTodayBadge();
     }
 
     function openCalendarView() {
-      const now = new Date();
-      calCurrentYear = now.getFullYear();
-      calCurrentMonth = now.getMonth();
-      calSelectedDateStr = getLocalDateStr(now);
-
       document.getElementById('setupView').classList.add('hidden');
       document.getElementById('timerView').classList.add('hidden');
       document.getElementById('calendarView').classList.remove('hidden');
-
-      renderWeeklyRulesList();
-      renderCalendarGrid();
-      renderSelectedDatePanel();
+      renderCalendar();
+      renderSelectedDateChecklist();
       lucide.createIcons();
     }
 
     function closeCalendarView() {
       document.getElementById('calendarView').classList.add('hidden');
       document.getElementById('setupView').classList.remove('hidden');
-      updateTodayPendingBadge();
+      updateCalendarTodayBadge();
       lucide.createIcons();
     }
 
-    function toggleWeekdayBtn(btn) {
-      const isSelected = btn.classList.toggle('selected');
-      if (isSelected) {
-        btn.classList.remove('bg-white', 'border-slate-200', 'text-slate-600', 'text-blue-600', 'text-rose-500');
-        btn.classList.add('bg-emerald-600', 'border-emerald-600', 'text-white', 'shadow-xs');
+    function toggleDaySelector(dow) {
+      if (selectedDows.has(dow)) {
+        selectedDows.delete(dow);
       } else {
-        const dayNum = parseInt(btn.dataset.day);
-        btn.classList.remove('bg-emerald-600', 'border-emerald-600', 'text-white', 'shadow-xs');
-        btn.classList.add('bg-white', 'border-slate-200');
-        if (dayNum === 6) btn.classList.add('text-blue-600');
-        else if (dayNum === 0) btn.classList.add('text-rose-500');
-        else btn.classList.add('text-slate-600');
+        selectedDows.add(dow);
       }
-    }
-
-    function addWeeklyScheduleRule() {
-      const inputEl = document.getElementById('calCustomExerciseInput');
-      const routineName = inputEl?.value.trim();
-      if (!routineName) {
-        showToast('추가할 운동 이름을 입력해주세요.');
-        inputEl?.focus();
-        return;
-      }
-
-      const selectedBtns = document.querySelectorAll('.cal-day-btn.selected');
-      if (selectedBtns.length === 0) {
-        showToast('운동을 배정할 요일(월~일)을 하나 이상 선택해주세요.');
-        return;
-      }
-
-      const days = Array.from(selectedBtns).map(b => parseInt(b.dataset.day));
-      const rules = getWeeklyRules();
-
-      // 동일 운동 규칙이 이미 있으면 요일 병합, 없으면 신규 추가
-      const existing = rules.find(r => r.routineName === routineName);
-      if (existing) {
-        const merged = Array.from(new Set([...existing.days, ...days]));
-        existing.days = merged;
-      } else {
-        rules.push({
-          id: 'rule_' + Date.now(),
-          routineName,
-          days
-        });
-      }
-
-      saveWeeklyRules(rules);
-
-      if (inputEl) inputEl.value = '';
-      selectedBtns.forEach(btn => toggleWeekdayBtn(btn));
-
-      renderWeeklyRulesList();
-      renderCalendarGrid();
-      renderSelectedDatePanel();
-      updateTodayPendingBadge();
-      showToast(`'${routineName}' 일정이 선택한 요일에 등록되었습니다.`);
-    }
-
-    function removeWeeklyRule(ruleId) {
-      const rules = getWeeklyRules().filter(r => r.id !== ruleId);
-      saveWeeklyRules(rules);
-      renderWeeklyRulesList();
-      renderCalendarGrid();
-      renderSelectedDatePanel();
-      updateTodayPendingBadge();
-      showToast('요일별 운동 일정이 해제되었습니다.');
-    }
-
-    function renderWeeklyRulesList() {
-      const box = document.getElementById('activeWeeklyRulesBox');
-      const list = document.getElementById('activeWeeklyRulesList');
-      if (!box || !list) return;
-
-      const rules = getWeeklyRules();
-      if (rules.length === 0) {
-        box.classList.add('hidden');
-        return;
-      }
-
-      box.classList.remove('hidden');
-      list.innerHTML = '';
-
-      // 월~일 순서 정렬용
-      const dayOrder = [1, 2, 3, 4, 5, 6, 0];
-
-      rules.forEach(rule => {
-        const sortedDays = [...rule.days].sort((a, b) => dayOrder.indexOf(a) - dayOrder.indexOf(b));
-        const dayStr = sortedDays.map(d => WEEKDAY_LABELS[d]).join('·');
-
-        const tag = document.createElement('button');
-        tag.type = 'button';
-        tag.onclick = () => removeWeeklyRule(rule.id);
-        tag.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-emerald-200 text-[10px] font-bold text-slate-700 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-600 transition';
-        tag.innerHTML = `<span class="text-emerald-700 font-black">[${dayStr}]</span> <span class="truncate max-w-[120px]">${rule.routineName}</span> <span class="text-slate-400">×</span>`;
-        list.appendChild(tag);
-      });
-    }
-
-    // 특정 날짜(YYYY-MM-DD)의 최종 운동 항목 리스트 계산 (요일 반복 규칙 + 당일 개별 기록/수정 병합)
-    function getTasksForDate(dateStr) {
-      const [y, m, d] = dateStr.split('-').map(Number);
-      const dateObj = new Date(y, m - 1, d);
-      const dayOfWeek = dateObj.getDay();
-
-      const rules = getWeeklyRules();
-      const logs = getDailyLogs();
-      const dayRecord = logs[dateStr] || { items: [], excludedRules: [] };
-
-      const mergedTasks = [];
-
-      // 1. 요일 반복 규칙에서 해당 요일에 배정된 운동 추가
-      rules.forEach(rule => {
-        if (rule.days.includes(dayOfWeek) && !(dayRecord.excludedRules || []).includes(rule.routineName)) {
-          const savedState = (dayRecord.items || []).find(it => it.routineName === rule.routineName && it.isFromRule);
-          mergedTasks.push({
-            routineName: rule.routineName,
-            completed: savedState ? !!savedState.completed : false,
-            isFromRule: true
-          });
+      document.querySelectorAll('.dow-btn').forEach(btn => {
+        const d = parseInt(btn.dataset.dow);
+        if (selectedDows.has(d)) {
+          btn.className = 'dow-btn flex-1 py-1.5 rounded-xl text-xs font-black bg-emerald-600 text-white shadow-xs transition';
+        } else {
+          const colorClass = d === 0 ? 'text-rose-500' : (d === 6 ? 'text-blue-600' : 'text-slate-600');
+          btn.className = `dow-btn flex-1 py-1.5 rounded-xl text-xs font-black bg-white border border-slate-200 ${colorClass} transition`;
         }
       });
+    }
 
-      // 2. 해당 날짜에만 단독 추가되거나 완료 기록된 운동 추가
-      (dayRecord.items || []).forEach(it => {
-        if (!it.isFromRule) {
-          mergedTasks.push({
-            routineName: it.routineName,
-            completed: !!it.completed,
-            isFromRule: false
-          });
+    function assignWorkoutToDays() {
+      const input = document.getElementById('calCustomWorkoutInput');
+      const title = input?.value.trim();
+      if (!title) {
+        showToast('등록할 운동 명칭을 입력해주세요.');
+        input?.focus();
+        return;
+      }
+      if (selectedDows.size === 0) {
+        showToast('운동을 등록할 요일을 선택해주세요.');
+        return;
+      }
+
+      const schedule = getWeeklySchedule();
+      selectedDows.forEach(dow => {
+        if (!schedule[dow]) schedule[dow] = [];
+        if (!schedule[dow].includes(title)) {
+          schedule[dow].push(title);
         }
       });
+      saveWeeklySchedule(schedule);
 
-      return mergedTasks;
+      input.value = '';
+      selectedDows.clear();
+      document.querySelectorAll('.dow-btn').forEach(btn => {
+        const d = parseInt(btn.dataset.dow);
+        const colorClass = d === 0 ? 'text-rose-500' : (d === 6 ? 'text-blue-600' : 'text-slate-600');
+        btn.className = `dow-btn flex-1 py-1.5 rounded-xl text-xs font-black bg-white border border-slate-200 ${colorClass} transition`;
+      });
+
+      renderCalendar();
+      renderSelectedDateChecklist();
+      updateCalendarTodayBadge();
+      showToast(`'${title}' 일정이 선택한 요일에 등록되었습니다.`);
+    }
+
+    function resetDefaultWeeklySchedule() {
+      saveWeeklySchedule(JSON.parse(JSON.stringify(DEFAULT_WEEKLY_SCHEDULE)));
+      renderCalendar();
+      renderSelectedDateChecklist();
+      updateCalendarTodayBadge();
+      showToast('기본 주간 운동 시간표로 복원되었습니다.');
+    }
+
+    function getDayItemsForDate(dateStr) {
+      const dateObj = parseDateStr(dateStr);
+      const dow = dateObj.getDay();
+      const schedule = getWeeklySchedule();
+      const logs = getCalendarLogs();
+      const dayLog = logs[dateStr] || { completed: [], removed: [], extra: [] };
+
+      const baseList = (schedule[dow] || []).filter(item => !(dayLog.removed || []).includes(item));
+      const extraList = dayLog.extra || [];
+      const merged = [...baseList];
+      extraList.forEach(ex => {
+        if (!merged.includes(ex)) merged.push(ex);
+      });
+
+      return merged.map(name => ({
+        name,
+        checked: (dayLog.completed || []).includes(name)
+      }));
+    }
+
+    function toggleDayWorkoutCheck(dateStr, workoutName) {
+      const logs = getCalendarLogs();
+      if (!logs[dateStr]) logs[dateStr] = { completed: [], removed: [], extra: [] };
+      const idx = logs[dateStr].completed.indexOf(workoutName);
+      if (idx >= 0) {
+        logs[dateStr].completed.splice(idx, 1);
+      } else {
+        logs[dateStr].completed.push(workoutName);
+      }
+      saveCalendarLogs(logs);
+      renderCalendar();
+      renderSelectedDateChecklist();
+      updateCalendarTodayBadge();
+    }
+
+    function removeDayWorkoutItem(dateStr, workoutName) {
+      const logs = getCalendarLogs();
+      if (!logs[dateStr]) logs[dateStr] = { completed: [], removed: [], extra: [] };
+      if (!logs[dateStr].removed.includes(workoutName)) {
+        logs[dateStr].removed.push(workoutName);
+      }
+      logs[dateStr].extra = (logs[dateStr].extra || []).filter(x => x !== workoutName);
+      logs[dateStr].completed = (logs[dateStr].completed || []).filter(x => x !== workoutName);
+      saveCalendarLogs(logs);
+      renderCalendar();
+      renderSelectedDateChecklist();
+      updateCalendarTodayBadge();
+    }
+
+    function markWorkoutCompletedInCalendar(routineTitle) {
+      if (!routineTitle) return;
+      const todayStr = getLocalDateStr(new Date());
+      const items = getDayItemsForDate(todayStr);
+      const logs = getCalendarLogs();
+      if (!logs[todayStr]) logs[todayStr] = { completed: [], removed: [], extra: [] };
+
+      const matched = items.find(it => it.name.includes(routineTitle) || routineTitle.includes(it.name));
+      if (matched) {
+        if (!logs[todayStr].completed.includes(matched.name)) {
+          logs[todayStr].completed.push(matched.name);
+        }
+      } else {
+        if (!logs[todayStr].extra.includes(routineTitle)) {
+          logs[todayStr].extra.push(routineTitle);
+        }
+        if (!logs[todayStr].completed.includes(routineTitle)) {
+          logs[todayStr].completed.push(routineTitle);
+        }
+      }
+      saveCalendarLogs(logs);
+      updateCalendarTodayBadge();
     }
 
     function changeCalendarMonth(delta) {
@@ -2511,271 +2497,162 @@
         calCurrentMonth = 0;
         calCurrentYear++;
       }
-      renderCalendarGrid();
+      renderCalendar();
     }
 
-    function renderCalendarGrid() {
-      const grid = document.getElementById('calendarDaysGrid');
+    function jumpToToday() {
+      const now = new Date();
+      calCurrentYear = now.getFullYear();
+      calCurrentMonth = now.getMonth();
+      calSelectedDateStr = getLocalDateStr(now);
+      renderCalendar();
+      renderSelectedDateChecklist();
+    }
+
+    function selectCalendarDate(dateStr) {
+      calSelectedDateStr = dateStr;
+      renderCalendar();
+      renderSelectedDateChecklist();
+    }
+
+    function renderCalendar() {
       const titleEl = document.getElementById('calMonthTitle');
-      const statsEl = document.getElementById('calMonthStats');
-      if (!grid || !titleEl) return;
+      const gridEl = document.getElementById('calDaysGrid');
+      if (!titleEl || !gridEl) return;
 
       titleEl.textContent = `${calCurrentYear}년 ${calCurrentMonth + 1}월`;
-      grid.innerHTML = '';
+      gridEl.innerHTML = '';
 
-      const firstDayIndex = new Date(calCurrentYear, calCurrentMonth, 1).getDay();
+      const firstDayDow = new Date(calCurrentYear, calCurrentMonth, 1).getDay();
       const daysInMonth = new Date(calCurrentYear, calCurrentMonth + 1, 0).getDate();
       const todayStr = getLocalDateStr(new Date());
 
-      let totalPlannedInMonth = 0;
-      let totalDoneInMonth = 0;
-
-      // 빈 칸 채우기
-      for (let i = 0; i < firstDayIndex; i++) {
+      for (let i = 0; i < firstDayDow; i++) {
         const emptyCell = document.createElement('div');
-        emptyCell.className = 'h-11 rounded-xl';
-        grid.appendChild(emptyCell);
+        emptyCell.className = 'h-10';
+        gridEl.appendChild(emptyCell);
       }
 
       for (let day = 1; day <= daysInMonth; day++) {
-        const dateStr = `${calCurrentYear}-${String(calCurrentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        const tasks = getTasksForDate(dateStr);
-        const doneCount = tasks.filter(t => t.completed).length;
-        const totalCount = tasks.length;
-
-        totalPlannedInMonth += totalCount;
-        totalDoneInMonth += doneCount;
+        const dateObj = new Date(calCurrentYear, calCurrentMonth, day);
+        const dateStr = getLocalDateStr(dateObj);
+        const dow = dateObj.getDay();
+        const items = getDayItemsForDate(dateStr);
+        const totalCount = items.length;
+        const doneCount = items.filter(i => i.checked).length;
 
         const isSelected = dateStr === calSelectedDateStr;
         const isToday = dateStr === todayStr;
-        const dayOfWeek = new Date(calCurrentYear, calCurrentMonth, day).getDay();
 
-        const cell = document.createElement('button');
-        cell.type = 'button';
-        cell.onclick = () => {
-          calSelectedDateStr = dateStr;
-          renderCalendarGrid();
-          renderSelectedDatePanel();
-        };
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectCalendarDate(dateStr);
 
-        let bgClass = 'bg-white hover:bg-slate-100 border-slate-200/70';
+        let bgClass = 'bg-slate-50/70 hover:bg-slate-100 border-transparent';
         if (isSelected) {
           bgClass = 'bg-emerald-600 text-white border-emerald-600 shadow-sm';
         } else if (totalCount > 0 && doneCount === totalCount) {
-          bgClass = 'bg-emerald-50 border-emerald-300 text-emerald-900';
+          bgClass = 'bg-emerald-50 border-emerald-200 text-emerald-900';
         } else if (isToday) {
-          bgClass = 'bg-amber-50 border-amber-300 text-slate-800';
+          bgClass = 'bg-amber-50 border-amber-300 text-amber-900';
         }
 
-        let numColor = '';
-        if (!isSelected) {
-          if (dayOfWeek === 0) numColor = 'text-rose-500';
-          else if (dayOfWeek === 6) numColor = 'text-blue-600';
-          else numColor = 'text-slate-700';
-        }
+        let textColor = isSelected ? 'text-white' : (dow === 0 ? 'text-rose-500' : (dow === 6 ? 'text-blue-600' : 'text-slate-700'));
 
-        // 상태 점(Dot) 렌더링
-        let dotsHtml = '';
+        btn.className = `h-10 rounded-xl border flex flex-col items-center justify-center transition relative ${bgClass}`;
+
+        const numSpan = document.createElement('span');
+        numSpan.className = `text-xs font-extrabold ${textColor}`;
+        numSpan.textContent = day;
+        btn.appendChild(numSpan);
+
         if (totalCount > 0) {
-          const allDone = doneCount === totalCount;
-          if (allDone) {
-            dotsHtml = `<span class="text-[9px] font-black ${isSelected ? 'text-emerald-100' : 'text-emerald-600'}">✓완료</span>`;
+          const dotRow = document.createElement('div');
+          dotRow.className = 'flex items-center gap-0.5 mt-0.5';
+          const dot = document.createElement('span');
+          if (isSelected) {
+            dot.className = 'w-1.5 h-1.5 rounded-full bg-white';
+          } else if (doneCount === totalCount) {
+            dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+          } else if (doneCount > 0) {
+            dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
           } else {
-            dotsHtml = `<span class="text-[9px] font-extrabold ${isSelected ? 'text-amber-200' : 'text-amber-600'}">${doneCount}/${totalCount}</span>`;
+            dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-300';
           }
+          dotRow.appendChild(dot);
+          btn.appendChild(dotRow);
         }
 
-        cell.className = `h-11 rounded-xl border flex flex-col items-center justify-center p-0.5 transition active:scale-95 ${bgClass}`;
-        cell.innerHTML = `
-          <span class="text-xs font-extrabold leading-none ${numColor}">${day}</span>
-          <div class="h-3 flex items-center justify-center mt-0.5">${dotsHtml}</div>
-        `;
-        grid.appendChild(cell);
-      }
-
-      if (statsEl) {
-        statsEl.textContent = `이번 달 운동 달성: ${totalDoneInMonth} / ${totalPlannedInMonth}회`;
+        gridEl.appendChild(btn);
       }
     }
 
-    function renderSelectedDatePanel() {
-      const headerEl = document.getElementById('selectedDateHeader');
-      const listEl = document.getElementById('selectedDateExerciseList');
-      if (!headerEl || !listEl) return;
+    function renderSelectedDateChecklist() {
+      const labelEl = document.getElementById('calSelectedDateLabel');
+      const progressBadge = document.getElementById('calDayProgressBadge');
+      const listEl = document.getElementById('calDayWorkoutList');
+      if (!labelEl || !progressBadge || !listEl) return;
 
-      const [y, m, d] = calSelectedDateStr.split('-').map(Number);
-      const dateObj = new Date(y, m - 1, d);
-      const dayLabel = WEEKDAY_LABELS[dateObj.getDay()];
-      const isToday = calSelectedDateStr === getLocalDateStr(new Date());
+      const dateObj = parseDateStr(calSelectedDateStr);
+      const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+      labelEl.textContent = `${dateObj.getFullYear()}년 ${dateObj.getMonth() + 1}월 ${dateObj.getDate()}일 (${dayNames[dateObj.getDay()]})`;
 
-      headerEl.textContent = `${m}월 ${d}일 (${dayLabel}) ${isToday ? '· 오늘' : ''}`;
+      const items = getDayItemsForDate(calSelectedDateStr);
+      const doneCount = items.filter(i => i.checked).length;
+      progressBadge.textContent = `${doneCount} / ${items.length} 완료`;
 
-      const tasks = getTasksForDate(calSelectedDateStr);
       listEl.innerHTML = '';
 
-      if (tasks.length === 0) {
-        listEl.innerHTML = `
-          <div class="text-center py-4 text-xs text-slate-400 font-medium">
-            배정된 운동이 없습니다.<br>위에서 요일을 선택하거나 '이날만 추가'를 눌러보세요.
-          </div>
-        `;
-        lucide.createIcons();
+      if (items.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'text-center py-4 text-xs font-semibold text-slate-400';
+        empty.textContent = '예정된 운동 일정이 없습니다. (휴식일)';
+        listEl.appendChild(empty);
         return;
       }
 
-      tasks.forEach((task) => {
+      items.forEach(item => {
         const row = document.createElement('div');
-        row.className = `flex items-center justify-between gap-2 p-2 rounded-xl border transition ${
-          task.completed
-            ? 'bg-emerald-50/80 border-emerald-200 text-emerald-900'
-            : 'bg-slate-50 border-slate-200/80 text-slate-700'
-        }`;
+        row.className = `flex items-center justify-between p-2 rounded-xl border transition ${item.checked ? 'bg-emerald-50/90 border-emerald-200' : 'bg-white border-slate-200/80'}`;
 
         const leftLabel = document.createElement('label');
-        leftLabel.className = 'flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer select-none';
+        leftLabel.className = 'flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer';
 
         const checkbox = document.createElement('input');
         checkbox.type = 'checkbox';
-        checkbox.checked = task.completed;
-        checkbox.className = 'w-4 h-4 accent-emerald-600 rounded cursor-pointer shrink-0';
-        checkbox.onchange = () => toggleTaskCheck(calSelectedDateStr, task.routineName, task.isFromRule, checkbox.checked);
+        checkbox.checked = item.checked;
+        checkbox.onchange = () => toggleDayWorkoutCheck(calSelectedDateStr, item.name);
+        checkbox.className = 'w-4 h-4 rounded accent-emerald-600 cursor-pointer shrink-0';
 
-        const textWrap = document.createElement('div');
-        textWrap.className = 'min-w-0 flex-1';
-        textWrap.innerHTML = `
-          <div class="text-xs font-extrabold truncate ${task.completed ? 'line-through text-emerald-700/80' : 'text-slate-800'}">${task.routineName}</div>
-          <div class="text-[9px] font-bold ${task.isFromRule ? 'text-teal-600' : 'text-slate-400'}">${task.isFromRule ? '매주 요일 루틴' : '개별 추가 일정'}</div>
-        `;
+        const textSpan = document.createElement('span');
+        textSpan.className = `text-xs font-bold truncate ${item.checked ? 'line-through text-emerald-700' : 'text-slate-700'}`;
+        textSpan.textContent = item.name;
 
         leftLabel.appendChild(checkbox);
-        leftLabel.appendChild(textWrap);
-
-        // 삭제 버튼
-        const rightActions = document.createElement('div');
-        rightActions.className = 'flex items-center gap-1 shrink-0';
+        leftLabel.appendChild(textSpan);
 
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
-        delBtn.title = '이 날짜에서 제거';
-        delBtn.className = 'p-1 text-slate-400 hover:text-rose-500 rounded-lg transition';
+        delBtn.title = '이 날짜에서 제외';
+        delBtn.onclick = () => removeDayWorkoutItem(calSelectedDateStr, item.name);
+        delBtn.className = 'p-1 text-slate-400 hover:text-rose-500 rounded-lg transition shrink-0';
         delBtn.innerHTML = '<i data-lucide="x" class="w-3.5 h-3.5"></i>';
-        delBtn.onclick = () => removeTaskFromDate(calSelectedDateStr, task.routineName, task.isFromRule);
-
-        rightActions.appendChild(delBtn);
 
         row.appendChild(leftLabel);
-        row.appendChild(rightActions);
+        row.appendChild(delBtn);
         listEl.appendChild(row);
       });
 
       lucide.createIcons();
     }
 
-    function toggleTaskCheck(dateStr, routineName, isFromRule, isChecked) {
-      const logs = getDailyLogs();
-      if (!logs[dateStr]) logs[dateStr] = { items: [], excludedRules: [] };
-
-      const idx = logs[dateStr].items.findIndex(it => it.routineName === routineName && it.isFromRule === isFromRule);
-      if (idx >= 0) {
-        logs[dateStr].items[idx].completed = isChecked;
-      } else {
-        logs[dateStr].items.push({ routineName, completed: isChecked, isFromRule });
-      }
-
-      saveDailyLogs(logs);
-      renderCalendarGrid();
-      renderSelectedDatePanel();
-      updateTodayPendingBadge();
-
-      if (isChecked) {
-        showToast(`✅ '${routineName}' 운동 완료 체크되었습니다!`);
-      }
-    }
-
-    function addSingleDayExercise() {
-      const singleInput = document.getElementById('singleDayCustomInput');
-      const weeklyInput = document.getElementById('calCustomExerciseInput');
-      const routineName = (singleInput?.value.trim() || weeklyInput?.value.trim());
-      if (!routineName) {
-        showToast('추가할 운동 이름을 입력해주세요.');
-        singleInput?.focus();
-        return;
-      }
-
-      const logs = getDailyLogs();
-      if (!logs[calSelectedDateStr]) logs[calSelectedDateStr] = { items: [], excludedRules: [] };
-
-      // 만약 해당 날짜에 요일 규칙에서 제외된 상태였다면 복원
-      logs[calSelectedDateStr].excludedRules = (logs[calSelectedDateStr].excludedRules || []).filter(n => n !== routineName);
-
-      const currentTasks = getTasksForDate(calSelectedDateStr);
-      if (currentTasks.some(t => t.routineName === routineName)) {
-        showToast('이미 해당 날짜에 등록된 운동입니다.');
-        return;
-      }
-
-      logs[calSelectedDateStr].items.push({
-        routineName,
-        completed: false,
-        isFromRule: false
-      });
-
-      saveDailyLogs(logs);
-      if (singleInput) singleInput.value = '';
-      renderCalendarGrid();
-      renderSelectedDatePanel();
-      updateTodayPendingBadge();
-      showToast(`'${routineName}' 운동이 ${calSelectedDateStr}에 추가되었습니다.`);
-    }
-
-    function removeTaskFromDate(dateStr, routineName, isFromRule) {
-      const logs = getDailyLogs();
-      if (!logs[dateStr]) logs[dateStr] = { items: [], excludedRules: [] };
-
-      if (isFromRule) {
-        if (!logs[dateStr].excludedRules) logs[dateStr].excludedRules = [];
-        if (!logs[dateStr].excludedRules.includes(routineName)) {
-          logs[dateStr].excludedRules.push(routineName);
-        }
-      }
-      logs[dateStr].items = (logs[dateStr].items || []).filter(it => !(it.routineName === routineName && it.isFromRule === isFromRule));
-
-      saveDailyLogs(logs);
-      renderCalendarGrid();
-      renderSelectedDatePanel();
-      updateTodayPendingBadge();
-      showToast('해당 날짜의 운동 항목이 삭제되었습니다.');
-    }
-
-    // 타이머 완주 시 오늘 날짜 달력에 자동 체크 반영
-    function markWorkoutCompletedOnCalendar(routineName) {
-      if (!routineName) return;
+    function updateCalendarTodayBadge() {
+      const badge = document.getElementById('calendarTodayBadge');
+      if (!badge) return;
       const todayStr = getLocalDateStr(new Date());
-      const tasks = getTasksForDate(todayStr);
-      const logs = getDailyLogs();
-      if (!logs[todayStr]) logs[todayStr] = { items: [], excludedRules: [] };
-
-      const matched = tasks.find(t => t.routineName === routineName);
-      if (matched) {
-        toggleTaskCheck(todayStr, matched.routineName, matched.isFromRule, true);
-      } else {
-        logs[todayStr].items.push({
-          routineName,
-          completed: true,
-          isFromRule: false
-        });
-        saveDailyLogs(logs);
-        updateTodayPendingBadge();
-      }
-    }
-
-    function updateTodayPendingBadge() {
-      const dot = document.getElementById('todayPendingDot');
-      if (!dot) return;
-      const todayStr = getLocalDateStr(new Date());
-      const tasks = getTasksForDate(todayStr);
-      const hasUnfinished = tasks.some(t => !t.completed);
-      dot.classList.toggle('hidden', !hasUnfinished);
+      const items = getDayItemsForDate(todayStr);
+      const hasUnfinished = items.some(i => !i.checked);
+      badge.classList.toggle('hidden', !hasUnfinished);
     }
   </script>
 </body>
