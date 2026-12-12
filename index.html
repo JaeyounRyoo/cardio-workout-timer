@@ -608,6 +608,7 @@
     let targetCadenceSPM = 180;
     let cadenceBeatCount = 0;
     let isCadenceActive = false;
+    let cachedMaleVoice = null;
 
     let totalExercises = 5;
     let defaultWorkTime = 30;
@@ -805,6 +806,10 @@
       updateDurationSummaries();
       initAudioDB();
       initCalendarData();
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => { cachedMaleVoice = null; };
+      }
       lucide.createIcons();
     });
 
@@ -1464,95 +1469,95 @@
       userBgMusicUrl = URL.createObjectURL(file);
       userBgMusicName = file.name;
 
-      if (!bgAudio) {
-        bgAudio = new Audio();
-        bgAudio.loop = true;
-      }
-      bgAudio.src = userBgMusicUrl;
-      bgAudio.volume = targetBgVolume;
-
-      saveMusicToDB(file);
-
-      document.getElementById('bgMusicControls').classList.remove('hidden');
-      document.getElementById('bgMusicName').textContent = `[인앱 내장됨] ${userBgMusicName}`;
-      showToast(`'${file.name}' 음원이 인앱으로 영구 저장되었습니다.`);
-      lucide.createIcons();
-    }
-
-    function removeBgMusic() {
-      if (bgAudio) {
-        bgAudio.pause();
-        bgAudio.currentTime = 0;
-        bgAudio = null;
-      }
-      if (userBgMusicUrl) {
-        URL.revokeObjectURL(userBgMusicUrl);
-        userBgMusicUrl = null;
-      }
-      userBgMusicName = '';
-      deleteMusicFromDB();
-      document.getElementById('bgMusicControls').classList.add('hidden');
-      document.getElementById('bgMusicInput').value = '';
-      showToast('배경음원이 해제되었습니다.');
-    }
-
-    function setBgMusicVolume(val) {
-      targetBgVolume = parseFloat(val);
-      if (bgAudio && !isDucking) {
-        bgAudio.volume = targetBgVolume;
-      }
-    }
-
-    function duckMusic(factor = 0.25) {
-      // 멘트 및 알림음 출력 시에도 배경음원 볼륨이 줄어들지 않고 항상 일정하게 유지되도록 처리
-      if (!bgAudio) return;
-      isDucking = false;
-      bgAudio.volume = targetBgVolume;
-    }
-
-    function startBgMusic() {
-      if (bgAudio && userBgMusicUrl) {
-        bgAudio.volume = targetBgVolume;
-        bgAudio.play().catch(() => {});
-      }
-    }
-
-    function pauseBgMusic() {
-      if (bgAudio) bgAudio.pause();
-    }
-
-    function stopBgMusic() {
-      if (bgAudio) {
-        bgAudio.pause();
-        bgAudio.currentTime = 0;
-      }
-    }
-
-    function playBeep(freq = 440, duration = 0.15) {
-      try {
-        const ctx = getAudioContext();
-        if (!ctx) return;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, ctx.currentTime);
-        gain.gain.setValueAtTime(0.35, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + duration);
-      } catch (e) {}
-    }
-
-    function speak(text) {
+    function speak(text, lang = 'en-US') {
       if (!document.getElementById('voiceGuide')?.checked) return;
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
+
+      const voices = window.speechSynthesis.getVoices();
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'ko-KR';
-      utterance.rate = 1.05;
+
+      // 힘찬 남성 목소리(Male Voice) 우선 탐색
+      if (lang.startsWith('en')) {
+        if (!cachedMaleVoice && voices.length > 0) {
+          const preferredMaleNames = [
+            'David', 'Daniel', 'Mark', 'Guy', 'Christopher', 'Eric', 'Andrew',
+            'Matthew', 'Alex', 'Google UK English Male', 'Google US English', 'Male'
+          ];
+          cachedMaleVoice =
+            voices.find(v => v.lang.startsWith('en') && preferredMaleNames.some(name => v.name.includes(name) && !v.name.includes('Female'))) ||
+            voices.find(v => v.lang.startsWith('en') && !v.name.toLowerCase().includes('female') && !v.name.includes('Zira') && !v.name.includes('Samantha') && !v.name.includes('Victoria')) ||
+            voices.find(v => v.lang.startsWith('en'));
+        }
+        if (cachedMaleVoice) {
+          utterance.voice = cachedMaleVoice;
+        }
+        utterance.lang = 'en-US';
+      } else {
+        const koMale = voices.find(v => v.lang.startsWith('ko') && (v.name.includes('Male') || v.name.includes('InJoon') || v.name.includes('Hyunsu')));
+        if (koMale) utterance.voice = koMale;
+        utterance.lang = 'ko-KR';
+      }
+
+      // 힘차고 묵직한 코치 톤 설정 (낮은 피치 + 활기찬 속도)
+      utterance.pitch = 0.82;
+      utterance.rate = 1.08;
+      utterance.volume = 1.0;
+
       window.speechSynthesis.speak(utterance);
+    }
+
+    function speakSequence(segments) {
+      if (!document.getElementById('voiceGuide')?.checked) return;
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+
+      const voices = window.speechSynthesis.getVoices();
+
+      segments.forEach((seg) => {
+        if (!seg.text) return;
+        const utterance = new SpeechSynthesisUtterance(seg.text);
+        const lang = seg.lang || 'en-US';
+
+        if (lang.startsWith('en')) {
+          if (!cachedMaleVoice && voices.length > 0) {
+            const preferredMaleNames = [
+              'David', 'Daniel', 'Mark', 'Guy', 'Christopher', 'Eric', 'Andrew',
+              'Matthew', 'Alex', 'Google UK English Male', 'Google US English', 'Male'
+            ];
+            cachedMaleVoice =
+              voices.find(v => v.lang.startsWith('en') && preferredMaleNames.some(name => v.name.includes(name) && !v.name.includes('Female'))) ||
+              voices.find(v => v.lang.startsWith('en') && !v.name.toLowerCase().includes('female') && !v.name.includes('Zira') && !v.name.includes('Samantha') && !v.name.includes('Victoria')) ||
+              voices.find(v => v.lang.startsWith('en'));
+          }
+          if (cachedMaleVoice) utterance.voice = cachedMaleVoice;
+          utterance.lang = 'en-US';
+        } else {
+          const koMale = voices.find(v => v.lang.startsWith('ko') && (v.name.includes('Male') || v.name.includes('InJoon') || v.name.includes('Hyunsu')));
+          if (koMale) utterance.voice = koMale;
+          utterance.lang = 'ko-KR';
+        }
+
+        utterance.pitch = 0.82;
+        utterance.rate = seg.rate || 1.08;
+        utterance.volume = 1.0;
+        window.speechSynthesis.speak(utterance);
+      });
+    }
+
+    function hasKorean(str) {
+      return /[ㄱ-ㅎ|ㅏ-ㅣ|가-힣]/.test(str || '');
+    }
+
+    function announceExerciseReadyGo(exName, extraTip = '') {
+      const segments = [
+        { text: exName, lang: hasKorean(exName) ? 'ko-KR' : 'en-US', rate: 1.05 },
+        { text: 'Are you ready? Three, two, one, Go!!', lang: 'en-US', rate: 1.12 }
+      ];
+      if (extraTip) {
+        segments.push({ text: extraTip, lang: 'en-US', rate: 1.08 });
+      }
+      speakSequence(segments);
     }
 
     function playHeartbeat(time = 0) {
@@ -1725,11 +1730,15 @@
       if (nxtImg) nxtImg.dataset.activeMedia = '';
 
       updateTimerDisplay();
-      pauseBgMusic();
+      startBgMusic();
       stopCadenceMetronome();
 
       const firstExerciseName = getExName(0);
-      speak(`첫 번째 운동은 ${firstExerciseName}입니다. 운동을 준비하세요. 10초 전`);
+      speakSequence([
+        { text: 'Get ready!', lang: 'en-US', rate: 1.08 },
+        { text: firstExerciseName, lang: hasKorean(firstExerciseName) ? 'ko-KR' : 'en-US', rate: 1.05 },
+        { text: 'Are you ready?', lang: 'en-US', rate: 1.08 }
+      ]);
 
       clearInterval(timerInterval);
       timerInterval = setInterval(timerTick, 1000);
@@ -1740,27 +1749,41 @@
 
       totalElapsedSeconds++;
 
+      if (bgAudio && bgAudio.paused && userBgMusicUrl && currentPhase !== 'FINISHED') {
+        startBgMusic();
+      }
+
       if (currentPhase === 'WORK') {
         totalWorkoutSeconds++;
-
-        if (bgAudio && bgAudio.paused && userBgMusicUrl) {
-          startBgMusic();
-        }
 
         // 러닝(뛰기) 구간이 아니어서 케이던스가 꺼져있을 때만 심장박동음 재생
         if (!isCadenceActive) {
           playHeartbeat();
         }
 
-        if (timeLeft <= 3 && timeLeft > 0) {
-          playBeep(480 + (3 - timeLeft) * 90, 0.16);
+        if (timeLeft === 3) {
+          playBeep(500, 0.14);
+          // 마지막 운동이 아니면 휴식 카운트다운 멘트 ("Three, two, one, Rest")
+          const isLastExerciseOfAll = (currentEx === totalExercises && currentSet === totalSets);
+          if (!isLastExerciseOfAll && (restTime > 0 || (currentEx === totalExercises && setRestTime > 0))) {
+            speak('Three, two, one, Rest!', 'en-US');
+          } else {
+            speak('Three, two, one!', 'en-US');
+          }
+        } else if (timeLeft === 2 || timeLeft === 1) {
+          playBeep(480 + (3 - timeLeft) * 90, 0.14);
         }
       } 
       else if (currentPhase === 'REST' || currentPhase === 'SET_REST' || currentPhase === 'READY') {
-        pauseBgMusic();
         playHeartbeat();
 
-        if (timeLeft <= 3 && timeLeft > 0) {
+        // 휴식 또는 준비 종료 3초 전: "다음 운동명칭, Are you ready? Three, two, one, Go!!"
+        if (timeLeft === 3) {
+          playBeep(520, 0.12);
+          const upcomingIndex = (currentPhase === 'READY' || currentPhase === 'SET_REST') ? 0 : (currentEx - 1);
+          const upcomingExName = getExName(upcomingIndex);
+          announceExerciseReadyGo(upcomingExName);
+        } else if (timeLeft === 2 || timeLeft === 1) {
           playBeep(440 + (4 - timeLeft) * 80, 0.12);
         }
       }
@@ -1787,13 +1810,10 @@
 
         if (isRunningExercise(firstEx)) {
           startCadenceMetronome();
-          speak(`${firstEx}, 시작! ${targetCadenceSPM} 케이던스에 맞춰 달리세요.`);
         } else {
           stopCadenceMetronome();
-          speak(`${firstEx}, 시작!`);
         }
 
-        duckMusic(1.0);
         startBgMusic();
       } 
       else if (currentPhase === 'WORK') {
@@ -1809,10 +1829,11 @@
               currentPhase = 'SET_REST';
               timeLeft = setRestTime;
               phaseTotalTime = setRestTime;
-              pauseBgMusic();
               stopCadenceMetronome();
               playBeep(550, 0.3);
-              speak(`세트 완료. ${setRestTime}초간 휴식입니다. 다음 세트 첫 동작은 ${nextFirstEx}입니다.`);
+              if (setRestTime <= 3) {
+                announceExerciseReadyGo(nextFirstEx);
+              }
             } else {
               currentPhase = 'WORK';
               const targetTime = exercises[0]?.time || defaultWorkTime;
@@ -1822,11 +1843,10 @@
               
               if (isRunningExercise(nextFirstEx)) {
                 startCadenceMetronome();
-                speak(`세트 ${currentSet}, ${nextFirstEx} 시작!`);
               } else {
                 stopCadenceMetronome();
-                speak(`세트 ${currentSet}, ${nextFirstEx} 시작!`);
               }
+              announceExerciseReadyGo(nextFirstEx);
               startBgMusic();
             }
           }
@@ -1837,10 +1857,11 @@
             currentPhase = 'REST';
             timeLeft = restTime;
             phaseTotalTime = restTime;
-            pauseBgMusic();
             stopCadenceMetronome();
             playBeep(520, 0.25);
-            speak(`휴식. 다음 운동은 ${nextExName}입니다.`);
+            if (restTime <= 3) {
+              announceExerciseReadyGo(nextExName);
+            }
           } else {
             currentPhase = 'WORK';
             const targetTime = exercises[currentEx - 1]?.time || defaultWorkTime;
@@ -1850,11 +1871,10 @@
 
             if (isRunningExercise(nextExName)) {
               startCadenceMetronome();
-              speak(`${nextExName}, 시작! ${targetCadenceSPM} 케이던스 유지!`);
             } else {
               stopCadenceMetronome();
-              speak(`${nextExName}, 시작!`);
             }
+            announceExerciseReadyGo(nextExName);
             startBgMusic();
           }
         }
@@ -1869,13 +1889,10 @@
 
         if (isRunningExercise(exName)) {
           startCadenceMetronome();
-          speak(`${exName}, 시작! ${targetCadenceSPM} 케이던스에 맞추세요.`);
         } else {
           stopCadenceMetronome();
-          speak(`${exName}, 시작!`);
         }
 
-        duckMusic(1.0);
         startBgMusic();
       }
     }
@@ -2080,7 +2097,10 @@
       updateTimerDisplay();
 
       playBeep(650, 0.2);
-      speak(`${currentName}. 준비 후 계속 진행을 누르세요.`);
+      speakSequence([
+        { text: currentName, lang: hasKorean(currentName) ? 'ko-KR' : 'en-US', rate: 1.05 },
+        { text: 'Are you ready?', lang: 'en-US', rate: 1.08 }
+      ]);
     }
 
     function finishWorkout() {
@@ -2112,7 +2132,7 @@
       if (finishBox) finishBox.classList.remove('hidden');
 
       playBeep(880, 0.5);
-      speak('모든 운동 루틴이 완료되었습니다. 수고하셨습니다!');
+      speak('Workout complete! Great job!', 'en-US');
       showToast('🎉 모든 운동을 완료했습니다! 수고하셨습니다.');
       markWorkoutCompletedOnCalendar(activeRoutineTitle);
       lucide.createIcons();
