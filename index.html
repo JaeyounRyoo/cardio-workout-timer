@@ -1504,12 +1504,10 @@
     }
 
     function duckMusic(factor = 0.25) {
+      // 멘트 및 알림음 출력 시에도 배경음원 볼륨이 줄어들지 않고 항상 일정하게 유지되도록 처리
       if (!bgAudio) return;
-      if (typeof factor === 'boolean') {
-        factor = factor ? 0.25 : 1.0;
-      }
-      isDucking = factor < 1.0;
-      bgAudio.volume = targetBgVolume * factor;
+      isDucking = false;
+      bgAudio.volume = targetBgVolume;
     }
 
     function startBgMusic() {
@@ -1554,9 +1552,6 @@
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = 'ko-KR';
       utterance.rate = 1.05;
-      duckMusic(0.25);
-      utterance.onend = () => { duckMusic(1.0); };
-      utterance.onerror = () => { duckMusic(1.0); };
       window.speechSynthesis.speak(utterance);
     }
 
@@ -1656,8 +1651,15 @@
 
     function isRunningExercise(name) {
       if (!name) return false;
-      const clean = name.toLowerCase();
-      return clean.includes('뛰기') || clean.includes('러닝') || clean.includes('달리기') || clean.includes('run');
+      // 인터벌 러닝 루틴을 실행 중일 때만 뛰기 구간에 케이던스 및 러닝 배지 활성화
+      // (코어 운동의 Mountain Climbers, Knee Crunches 등에 포함된 'run' 문자열 오인식 방지)
+      const isIntervalRunningRoutine = activeRoutineTitle && (
+        activeRoutineTitle.includes('인터벌 러닝') || 
+        activeRoutineTitle.includes('인터벌러닝')
+      );
+      if (!isIntervalRunningRoutine) return false;
+
+      return name.includes('뛰기') || name.includes('러닝') || name.includes('달리기');
     }
 
     async function requestWakeLock() {
@@ -1751,10 +1753,7 @@
         }
 
         if (timeLeft <= 3 && timeLeft > 0) {
-          duckMusic(0.45);
           playBeep(480 + (3 - timeLeft) * 90, 0.16);
-        } else if (timeLeft > 3) {
-          duckMusic(1.0);
         }
       } 
       else if (currentPhase === 'REST' || currentPhase === 'SET_REST' || currentPhase === 'READY') {
