@@ -1569,8 +1569,13 @@
         return koVoices.find(v => koMaleKeywords.some(k => v.name.toLowerCase().includes(k))) || koVoices[0] || null;
       } else {
         const enVoices = voices.filter(v => v.lang.toLowerCase().startsWith('en'));
-        const enMaleKeywords = ['david', 'daniel', 'mark', 'guy', 'james', 'alex', 'male', 'uk english male', 'us english male', 'george', 'ryan'];
-        return enVoices.find(v => enMaleKeywords.some(k => v.name.toLowerCase().includes(k))) || enVoices[0] || null;
+        // 파워풀하고 굵은 톤의 남성 코치 보이스 우선순위 (Microsoft Guy/Christopher, Google UK Male, David, Daniel 등)
+        const enMaleKeywords = ['guy', 'christopher', 'eric', 'steffan', 'uk english male', 'david', 'daniel', 'mark', 'james', 'george', 'ryan', 'male'];
+        for (const kw of enMaleKeywords) {
+          const found = enVoices.find(v => v.name.toLowerCase().includes(kw));
+          if (found) return found;
+        }
+        return enVoices[0] || null;
       }
     }
 
@@ -1578,7 +1583,7 @@
       return /[ㄱ-ㅎ|ㅏ-ㅣ|가-힣]/.test(str || '');
     }
 
-    function speak(text, lang = 'en-US', rate = 1.08) {
+    function speak(text, lang = 'en-US', rate = 1.15, pitch = 0.72) {
       if (!document.getElementById('voiceGuide')?.checked) return;
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
@@ -1601,8 +1606,8 @@
         utterance.lang = 'ko-KR';
       }
 
-      // 묵직하고 힘찬 남성 코치 톤
-      utterance.pitch = 0.78;
+      // 묵직하고 폭발적인 트레이너 코치 톤
+      utterance.pitch = pitch;
       utterance.rate = rate;
       utterance.volume = 1.0;
 
@@ -1636,8 +1641,8 @@
           utterance.lang = 'ko-KR';
         }
 
-        utterance.pitch = 0.78;
-        utterance.rate = seg.rate || 1.08;
+        utterance.pitch = seg.pitch || 0.72;
+        utterance.rate = seg.rate || 1.15;
         utterance.volume = 1.0;
         window.speechSynthesis.speak(utterance);
       });
@@ -1812,8 +1817,8 @@
 
       const firstExerciseName = getExName(0);
       speakSequence([
-        { text: 'Get ready!', lang: 'en-US', rate: 1.05 },
-        { text: firstExerciseName, lang: containsKorean(firstExerciseName) ? 'ko-KR' : 'en-US', rate: 1.05 }
+        { text: 'Get ready!!', lang: 'en-US', rate: 1.15, pitch: 0.70 },
+        { text: firstExerciseName, lang: containsKorean(firstExerciseName) ? 'ko-KR' : 'en-US', rate: 1.12, pitch: 0.74 }
       ]);
 
       clearInterval(timerInterval);
@@ -1850,13 +1855,13 @@
 
       timeLeft--;
 
-      // 3초 전: "Three", 2초 전: "Two", 1초 전: "One" 정밀 카운트다운 음성
+      // 3초 전: "Three!", 2초 전: "Two!", 1초 전: "One!" 파워풀 카운트다운
       if (timeLeft === 3) {
-        speak('Three', 'en-US', 1.15);
+        speak('Three!', 'en-US', 1.22, 0.72);
       } else if (timeLeft === 2) {
-        speak('Two', 'en-US', 1.15);
+        speak('Two!', 'en-US', 1.25, 0.74);
       } else if (timeLeft === 1) {
-        speak('One', 'en-US', 1.15);
+        speak('One!', 'en-US', 1.28, 0.76);
       }
 
       if (timeLeft < 0) {
@@ -1877,11 +1882,8 @@
         const firstEx = getExName(0);
         playBeep(880, 0.3);
 
-        // 운동 시작 정각: "[운동명], Go!!"
-        speakSequence([
-          { text: firstEx, lang: containsKorean(firstEx) ? 'ko-KR' : 'en-US', rate: 1.08 },
-          { text: 'Go!!', lang: 'en-US', rate: 1.18 }
-        ]);
+        // 운동 시작 정각에는 힘찬 구호만 외침 (운동이름 반복 생략)
+        speak("Let's Go!! Push it!!", 'en-US', 1.24, 0.75);
 
         if (isRunningExercise(firstEx)) {
           startCadenceMetronome();
@@ -1907,10 +1909,10 @@
               stopCadenceMetronome();
               playBeep(550, 0.3);
 
-              // 휴식 시작 정각: "Rest!" + 다음 동작명 안내
+              // 휴식 시작 정각에만 "Rest!" + 다음 동작명 안내
               speakSequence([
-                { text: 'Rest!', lang: 'en-US', rate: 1.12 },
-                { text: nextFirstEx, lang: containsKorean(nextFirstEx) ? 'ko-KR' : 'en-US', rate: 1.05 }
+                { text: 'Rest!! Great job!!', lang: 'en-US', rate: 1.18, pitch: 0.72 },
+                { text: nextFirstEx, lang: containsKorean(nextFirstEx) ? 'ko-KR' : 'en-US', rate: 1.12, pitch: 0.74 }
               ]);
             } else {
               currentPhase = 'WORK';
@@ -1919,9 +1921,10 @@
               phaseTotalTime = targetTime;
               playBeep(880, 0.3);
 
+              // 휴식 시간이 0초인 연속 루틴은 다음 동작명과 함께 힘차게 출발
               speakSequence([
-                { text: nextFirstEx, lang: containsKorean(nextFirstEx) ? 'ko-KR' : 'en-US', rate: 1.08 },
-                { text: 'Go!!', lang: 'en-US', rate: 1.18 }
+                { text: nextFirstEx, lang: containsKorean(nextFirstEx) ? 'ko-KR' : 'en-US', rate: 1.12, pitch: 0.74 },
+                { text: "Let's Go!!", lang: 'en-US', rate: 1.24, pitch: 0.75 }
               ]);
 
               if (isRunningExercise(nextFirstEx)) {
@@ -1942,10 +1945,10 @@
             stopCadenceMetronome();
             playBeep(520, 0.25);
 
-            // 휴식 시작 정각: "Rest!" + 다음 동작명 안내
+            // 휴식 시작 정각에만 "Rest!" + 다음 동작명 안내
             speakSequence([
-              { text: 'Rest!', lang: 'en-US', rate: 1.12 },
-              { text: nextExName, lang: containsKorean(nextExName) ? 'ko-KR' : 'en-US', rate: 1.05 }
+              { text: 'Rest!!', lang: 'en-US', rate: 1.18, pitch: 0.72 },
+              { text: nextExName, lang: containsKorean(nextExName) ? 'ko-KR' : 'en-US', rate: 1.12, pitch: 0.74 }
             ]);
           } else {
             currentPhase = 'WORK';
@@ -1954,9 +1957,10 @@
             phaseTotalTime = targetTime;
             playBeep(880, 0.3);
 
+            // 휴식 시간이 0초인 루틴(예: 인터벌 러닝)은 동작 전환 시점에만 이름 안내
             speakSequence([
-              { text: nextExName, lang: containsKorean(nextExName) ? 'ko-KR' : 'en-US', rate: 1.08 },
-              { text: 'Go!!', lang: 'en-US', rate: 1.18 }
+              { text: nextExName, lang: containsKorean(nextExName) ? 'ko-KR' : 'en-US', rate: 1.12, pitch: 0.74 },
+              { text: "Let's Go!!", lang: 'en-US', rate: 1.24, pitch: 0.75 }
             ]);
 
             if (isRunningExercise(nextExName)) {
@@ -1976,11 +1980,8 @@
         phaseTotalTime = targetTime;
         playBeep(880, 0.3);
 
-        // 운동 시작 정각: "[운동명], Go!!"
-        speakSequence([
-          { text: exName, lang: containsKorean(exName) ? 'ko-KR' : 'en-US', rate: 1.08 },
-          { text: 'Go!!', lang: 'en-US', rate: 1.18 }
-        ]);
+        // 운동 시작 정각에는 운동명 반복 없이 힘찬 기합으로 출발 신호!
+        speak("Let's Go!! Power up!!", 'en-US', 1.24, 0.75);
 
         if (isRunningExercise(exName)) {
           startCadenceMetronome();
